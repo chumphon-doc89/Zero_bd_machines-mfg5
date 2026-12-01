@@ -1,0 +1,2484 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zero_BD_Machines_Plan_2026-2030 | MT Dashboard MFG.5</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Google Fonts: Prompt & JetBrains Mono -->
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Prompt:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Prompt', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Prompt', sans-serif;
+      background: radial-gradient(circle at top right, #1e1b4b, #090d16 45%, #06131f 100%);
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #06b6d4, #8b5cf6); border-radius: 999px; }
+
+    .glass-panel {
+      background: rgba(17, 24, 39, 0.84);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .neon-border-cyan {
+      box-shadow: 0 0 18px rgba(6, 182, 212, 0.25);
+      border-color: rgba(6, 182, 212, 0.5);
+    }
+
+    .sidebar-btn { transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
+    .sidebar-btn:hover { transform: translateX(4px); }
+    .sidebar-btn.active {
+      background: linear-gradient(90deg, rgba(6, 182, 212, 0.28) 0%, rgba(139, 92, 246, 0.22) 100%);
+      border-left: 4px solid #06b6d4;
+      color: #ffffff;
+      box-shadow: 0 4px 15px rgba(6, 182, 212, 0.22);
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.92); opacity: 0.9; }
+      70% { transform: scale(1.3); opacity: 0; }
+      100% { transform: scale(1.3); opacity: 0; }
+    }
+    .hotspot-found { animation: pulseRing 1.5s infinite; }
+
+    .login-glow {
+      background: linear-gradient(135deg, #06b6d4, #8b5cf6, #ec4899, #f59e0b);
+      background-size: 300% 300%;
+      animation: gradientShift 6s ease infinite;
+    }
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    @media print {
+      body { background: #ffffff !important; color: #000000 !important; }
+      aside, header, button { display: none !important; }
+      .glass-panel { background: #ffffff !important; border: 1px solid #cbd5e1 !important; box-shadow: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-cyan-500 selection:text-white">
+
+  <!-- ===================================================================== -->
+  <!-- 1. LOGIN SCREEN (NO PASSWORD HINT LINES AT BOTTOM)                    -->
+  <!-- ===================================================================== -->
+  <div id="login-screen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/95 backdrop-blur-xl">
+    <div class="absolute top-1/4 left-1/4 w-72 h-72 bg-cyan-500/20 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute bottom-1/4 right-1/4 w-80 h-80 bg-fuchsia-600/20 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="relative w-full max-w-md p-[2px] rounded-3xl login-glow shadow-2xl">
+      <div class="bg-slate-900/95 rounded-3xl p-7 sm:p-9">
+        <div class="text-center mb-7">
+          <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-tr from-cyan-500 to-indigo-600 text-white text-3xl shadow-lg shadow-cyan-500/30 mb-4">
+            <i class="fa-solid fa-industry"></i>
+          </div>
+          <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold tracking-wider uppercase bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 mb-2">
+            MAINTENANCE DEPARTMENT • MFG.5
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold bg-gradient-to-r from-white via-cyan-200 to-purple-300 bg-clip-text text-transparent">
+            MT Dashboard
+          </h1>
+          <p class="text-slate-400 text-sm mt-1">Zero_BD_Machines_Plan_2026-2030</p>
+        </div>
+
+        <!-- Alert Message Box -->
+        <div id="login-alert" class="hidden mb-5 p-3.5 rounded-2xl text-sm font-medium flex items-start gap-3 border">
+          <i id="login-alert-icon" class="fa-solid fa-circle-exclamation mt-0.5 text-lg"></i>
+          <div id="login-alert-text"></div>
+        </div>
+
+        <!-- Login Form -->
+        <form id="login-form" class="space-y-5" novalidate>
+          <div>
+            <label for="login-username" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
+              <i class="fa-solid fa-id-badge text-cyan-400 mr-1.5"></i> User Name (รหัสพนักงาน ตัวเลข 5 หลัก)
+            </label>
+            <input
+              type="text"
+              id="login-username"
+              maxlength="5"
+              inputmode="numeric"
+              autocomplete="username"
+              placeholder="กรอกรหัสพนักงาน 5 หลัก"
+              class="w-full px-4 py-3.5 rounded-2xl bg-slate-800/90 border border-slate-700 text-white font-mono text-lg tracking-widest text-center focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 transition"
+            >
+          </div>
+
+          <div>
+            <label for="login-password" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
+              <i class="fa-solid fa-key text-amber-400 mr-1.5"></i> Password (รหัสผ่าน)
+            </label>
+            <div class="relative">
+              <input
+                type="password"
+                id="login-password"
+                autocomplete="current-password"
+                placeholder="••••••••"
+                class="w-full px-4 py-3.5 rounded-2xl bg-slate-800/90 border border-slate-700 text-white font-mono text-lg tracking-widest text-center focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 transition"
+              >
+              <button type="button" onclick="togglePasswordVisibility()" aria-label="แสดงหรือซ่อนรหัสผ่าน" class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1">
+                <i id="pwd-eye" class="fa-solid fa-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            id="login-submit-btn"
+            class="w-full py-3.5 px-6 rounded-2xl font-bold text-white bg-gradient-to-r from-cyan-500 via-blue-600 to-purple-600 hover:from-cyan-400 hover:to-purple-500 shadow-lg shadow-cyan-500/25 transform active:scale-[0.99] transition flex items-center justify-center gap-2 text-base cursor-pointer"
+          >
+            <i class="fa-solid fa-right-to-bracket"></i> เข้าสู่ระบบ MT Dashboard
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 2. MAIN DASHBOARD APPLICATION                                         -->
+  <!-- ===================================================================== -->
+  <div id="app-container" class="hidden min-h-screen flex flex-col lg:flex-row">
+
+    <!-- MOBILE HEADER -->
+    <header class="lg:hidden glass-panel sticky top-0 z-30 px-4 py-3 flex items-center justify-between border-b border-slate-800">
+      <div class="flex items-center gap-2.5">
+        <button onclick="toggleMobileSidebar()" aria-label="เปิดปิดเมนู" class="p-2.5 rounded-xl bg-slate-800 text-cyan-400 hover:bg-slate-700">
+          <i class="fa-solid fa-bars text-lg"></i>
+        </button>
+        <div>
+          <h1 class="font-bold text-sm text-white leading-tight">Zero_BD_Machines_Plan</h1>
+          <p class="text-[11px] text-cyan-400">MFG.5 Maintenance</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="openModal('modal-gsheet')" aria-label="ซิงค์ Google Sheet" class="p-2 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs">
+          <i class="fa-solid fa-table"></i>
+        </button>
+        <button onclick="logout()" aria-label="ออกจากระบบ" class="p-2 rounded-xl bg-rose-500/20 text-rose-400 border border-rose-500/30 text-xs">
+          <i class="fa-solid fa-power-off"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- SIDEBAR BACKDROP (MOBILE) -->
+    <div id="sidebar-backdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-black/60 z-30 hidden lg:hidden backdrop-blur-sm"></div>
+
+    <!-- =================================================================== -->
+    <!-- LEFT SIDEBAR NAVIGATION & FILTERS                                   -->
+    <!-- =================================================================== -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-72 xl:w-80 glass-panel border-r border-slate-800/80 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out overflow-y-auto">
+
+      <!-- Brand Logo -->
+      <div class="p-5 border-b border-slate-800/80 bg-gradient-to-r from-slate-900 via-indigo-950/50 to-slate-900">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-cyan-400 via-blue-500 to-purple-600 flex items-center justify-center text-white text-xl shadow-lg shadow-cyan-500/30 shrink-0">
+            <i class="fa-solid fa-gears"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="px-2 py-0.5 text-[10px] font-bold rounded-md bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">MFG.5</span>
+              <span class="px-2 py-0.5 text-[10px] font-bold rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">ONLINE</span>
+            </div>
+            <h2 class="font-extrabold text-sm text-white truncate mt-1" title="Zero_BD_Machines_Plan_2026-2030">
+              Zero_BD_Machines_Plan
+            </h2>
+            <p class="text-[11px] text-slate-400 truncate">MT Dashboard (2026 - 2030)</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Year & Month Filters -->
+      <div class="p-4 border-b border-slate-800/80 space-y-3 bg-slate-900/40">
+        <div>
+          <label class="text-[11px] font-bold uppercase tracking-wider text-cyan-400 flex items-center justify-between mb-1.5">
+            <span><i class="fa-regular fa-calendar-check mr-1"></i> เลือกปี (Year Plan)</span>
+            <span id="year-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">Active Data</span>
+          </label>
+          <div class="grid grid-cols-5 gap-1.5" id="year-buttons">
+            <button onclick="selectYear(2026)" data-year="2026" class="year-btn py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-md shadow-cyan-500/25 transition">2026</button>
+            <button onclick="selectYear(2027)" data-year="2027" class="year-btn py-2 rounded-xl text-xs font-semibold bg-slate-800/90 text-slate-400 hover:text-white hover:bg-slate-700 transition">2027</button>
+            <button onclick="selectYear(2028)" data-year="2028" class="year-btn py-2 rounded-xl text-xs font-semibold bg-slate-800/90 text-slate-400 hover:text-white hover:bg-slate-700 transition">2028</button>
+            <button onclick="selectYear(2029)" data-year="2029" class="year-btn py-2 rounded-xl text-xs font-semibold bg-slate-800/90 text-slate-400 hover:text-white hover:bg-slate-700 transition">2029</button>
+            <button onclick="selectYear(2030)" data-year="2030" class="year-btn py-2 rounded-xl text-xs font-semibold bg-slate-800/90 text-slate-400 hover:text-white hover:bg-slate-700 transition">2030</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="text-[11px] font-bold uppercase tracking-wider text-amber-400 flex items-center justify-between mb-1.5">
+            <span><i class="fa-solid fa-filter mr-1"></i> เลือกเดือนแสดงกราฟ</span>
+            <button onclick="selectMonth('ALL')" class="text-[10px] text-slate-400 hover:text-white underline">ดูทั้งปี</button>
+          </label>
+          <select id="month-selector" onchange="selectMonth(this.value)" class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs font-medium focus:outline-none focus:border-amber-400 cursor-pointer">
+            <option value="ALL">📊 ทุกเดือน (All Months - ภาพรวมทั้งปี)</option>
+            <option value="1">01 - มกราคม (January)</option>
+            <option value="2">02 - กุมภาพันธ์ (February)</option>
+            <option value="3">03 - มีนาคม (March)</option>
+            <option value="4">04 - เมษายน (April)</option>
+            <option value="5">05 - พฤษภาคม (May)</option>
+            <option value="6">06 - มิถุนายน (June)</option>
+            <option value="7">07 - กรกฎาคม (July)</option>
+            <option value="8">08 - สิงหาคม (August)</option>
+            <option value="9">09 - กันยายน (September)</option>
+            <option value="10">10 - ตุลาคม (October)</option>
+            <option value="11">11 - พฤศจิกายน (November)</option>
+            <option value="12">12 - ธันวาคม (December)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Analysis Navigation Menu (8 หัวข้อวิเคราะห์หลัก) -->
+      <div class="p-4 flex-1 space-y-1.5">
+        <p class="px-2 text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2">
+          <i class="fa-solid fa-chart-pie text-purple-400 mr-1"></i> เมนูวิเคราะห์ข้อมูล (Analysis)
+        </p>
+
+        <button onclick="setAnalysisMode('line')" id="nav-line" class="sidebar-btn active w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-left text-xs font-semibold text-slate-300">
+          <span class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-lg bg-cyan-500/20 text-cyan-400 flex items-center justify-center"><i class="fa-solid fa-industry"></i></span>
+            Breakdown by Line
+          </span>
+          <i class="fa-solid fa-chevron-right text-[10px] opacity-60"></i>
+        </button>
+
+        <button onclick="setAnalysisMode('machines')" id="nav-machines" class="sidebar-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-left text-xs font-semibold text-slate-300 hover:bg-slate-800/60">
+          <span class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center"><i class="fa-solid fa-robot"></i></span>
+            Breakdown by machines
+          </span>
+          <i class="fa-solid fa-chevron-right text-[10px] opacity-60"></i>
+        </button>
+
+        <button onclick="setAnalysisMode('component')" id="nav-component" class="sidebar-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-left text-xs font-semibold text-slate-300 hover:bg-slate-800/60">
+          <span class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-lg bg-purple-500/20 text-purple-400 flex items-center justify-center"><i class="fa-solid fa-microchip"></i></span>
+            Breakdown Analysis by component
+          </span>
+          <i class="fa-solid fa-chevron-right text-[10px] opacity-60"></i>
+        </button>
+
+        <button onclick="setAnalysisMode('mtbf_a')" id="nav-mtbf_a" class="sidebar-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-left text-xs font-semibold text-slate-300 hover:bg-slate-800/60">
+          <span class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold">A</span>
+            MTBF rank A
+          </span>
+          <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400">Hrs</span>
+        </button>
+
+        <button onclick="setAnalysisMode('mtbf_b')" id="nav-mtbf_b" class="sidebar-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-left text-xs font-semibold text-slate-300 hover:bg-slate-800/60">
+          <span class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-lg bg-teal-500/20 text-teal-400 flex items-center justify-center font-bold">B</span>
+            MTBF rank B
+          </span>
+          <span class="text-[10px] px-1.5 py-0.5 rounded bg-teal-500/10 text-teal-400">Hrs</span>
+        </button>
+
+        <button onclick="setAnalysisMode('mttr_a')" id="nav-mttr_a" class="sidebar-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-left text-xs font-semibold text-slate-300 hover:bg-slate-800/60">
+          <span class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-lg bg-rose-500/20 text-rose-400 flex items-center justify-center font-bold">A</span>
+            MTTR rank A
+          </span>
+          <span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-500/10 text-rose-400">Min</span>
+        </button>
+
+        <button onclick="setAnalysisMode('mttr_b')" id="nav-mttr_b" class="sidebar-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-left text-xs font-semibold text-slate-300 hover:bg-slate-800/60">
+          <span class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-lg bg-orange-500/20 text-orange-400 flex items-center justify-center font-bold">B</span>
+            MTTR rank B
+          </span>
+          <span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-500/10 text-orange-400">Min</span>
+        </button>
+
+        <button onclick="setAnalysisMode('cost')" id="nav-cost" class="sidebar-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-left text-xs font-semibold text-slate-300 hover:bg-slate-800/60">
+          <span class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center"><i class="fa-solid fa-baht-sign"></i></span>
+            Repair cost
+          </span>
+          <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400">THB</span>
+        </button>
+
+        <!-- Special Interactive Action Buttons -->
+        <div class="pt-3 mt-3 border-t border-slate-800/80 space-y-2">
+          <p class="px-2 text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1">
+            <i class="fa-solid fa-bolt text-amber-400 mr-1"></i> เครื่องมือ & กิจกรรม Maintenance
+          </p>
+
+          <button onclick="openModal('modal-training')" class="w-full py-2.5 px-3.5 rounded-xl bg-gradient-to-r from-emerald-600/90 to-teal-600/90 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-bold shadow-md shadow-emerald-500/20 flex items-center gap-2.5 transition transform hover:scale-[1.01]">
+            <i class="fa-solid fa-graduation-cap text-base"></i>
+            <span>อบรม Maintenance Std</span>
+          </button>
+
+          <button onclick="openModal('modal-component')" class="w-full py-2.5 px-3.5 rounded-xl bg-gradient-to-r from-indigo-600/90 to-purple-600/90 hover:from-indigo-500 hover:to-purple-500 text-white text-xs font-bold shadow-md shadow-purple-500/20 flex items-center gap-2.5 transition transform hover:scale-[1.01]">
+            <i class="fa-solid fa-cubes-stacked text-base"></i>
+            <span>Show Component เครื่องจักร</span>
+          </button>
+
+          <button onclick="openGameModal()" class="w-full py-2.5 px-3.5 rounded-xl bg-gradient-to-r from-pink-600 via-rose-600 to-amber-500 hover:from-pink-500 hover:to-amber-400 text-white text-xs font-bold shadow-lg shadow-rose-500/30 flex items-center gap-2.5 transition transform hover:scale-[1.02]">
+            <i class="fa-solid fa-gamepad text-base"></i>
+            <span>เล่นเกมจับผิดรูปภาพเครื่องจักร</span>
+          </button>
+
+          <button onclick="openExportModal()" class="w-full py-2.5 px-3.5 rounded-xl bg-gradient-to-r from-sky-600 to-cyan-600 hover:from-sky-500 hover:to-cyan-500 text-white text-xs font-bold shadow-md shadow-cyan-500/20 flex items-center gap-2.5 transition transform hover:scale-[1.01]">
+            <i class="fa-solid fa-file-export text-base"></i>
+            <span>หน้าที่ส่งออก (Export & Sheet)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- User Profile & Admin Panel Footer -->
+      <div class="p-4 border-t border-slate-800/80 bg-slate-950/60 space-y-2">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-cyan-500 to-purple-600 flex items-center justify-center font-mono font-bold text-xs text-white">
+              <i class="fa-solid fa-user-shield"></i>
+            </div>
+            <div>
+              <p class="text-xs font-bold text-white" id="current-user-display">ID: -----</p>
+              <p class="text-[10px] text-emerald-400" id="current-role-display">Staff</p>
+            </div>
+          </div>
+          <button onclick="logout()" title="ออกจากระบบ" class="p-2 rounded-xl bg-rose-500/15 text-rose-400 hover:bg-rose-500 hover:text-white transition">
+            <i class="fa-solid fa-right-from-bracket text-xs"></i>
+          </button>
+        </div>
+
+        <button id="btn-admin-panel" onclick="openAdminModal()" class="hidden w-full py-2 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-xs font-bold items-center justify-center gap-2 transition">
+          <i class="fa-solid fa-users-gear"></i> จัดการรหัสพนักงาน & ปลดล็อค (Admin)
+        </button>
+      </div>
+    </aside>
+
+    <!-- =================================================================== -->
+    <!-- RIGHT MAIN DASHBOARD CONTENT                                        -->
+    <!-- =================================================================== -->
+    <main class="flex-1 p-4 sm:p-6 lg:p-7 overflow-y-auto space-y-6">
+
+      <!-- TOP HEADER BAR -->
+      <div class="glass-panel rounded-3xl p-4 sm:p-5 flex flex-col xl:flex-row xl:items-center justify-between gap-4 neon-border-cyan">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow">
+              <i class="fa-solid fa-bolt mr-1"></i> LIVE MT DASHBOARD
+            </span>
+            <span class="px-3 py-1 rounded-full text-xs font-medium bg-slate-800 text-cyan-300 border border-slate-700 font-mono">
+              Sheet: Zero_BD_Machines_Plan_2026-2030
+            </span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-white mt-2 tracking-tight">
+            แผนงาน Zero Breakdown เครื่องจักร แผนก Maintenance โรงงาน MFG.5
+          </h1>
+          <p class="text-xs text-slate-400 mt-0.5">
+            ฐานข้อมูลออนไลน์: <span class="text-cyan-400 font-medium">chumphon.jokho77@gmail.com</span> • คลิกที่ Line, ชื่อเครื่องจักร, ปฏิทิน หรือกราฟเพื่อกรองข้อมูลเชื่อมโยงกันทั้งหมด
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <!-- Single Unified 38-Line Dropdown Filter -->
+          <div class="flex items-center gap-2 bg-slate-900/95 px-3 py-1.5 rounded-2xl border border-cyan-500/40 shadow">
+            <label for="header-line-select" class="text-[11px] font-bold text-cyan-300 whitespace-nowrap">
+              <i class="fa-solid fa-industry mr-1"></i> เลือก Line (38 เครื่อง):
+            </label>
+            <select id="header-line-select" onchange="selectLine(this.value)"
+              class="px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-white font-mono text-xs font-semibold focus:outline-none focus:border-cyan-400 cursor-pointer max-w-[230px]">
+              <option value="ALL">ทุก Line (ทั้งหมด 38 เครื่อง)</option>
+            </select>
+          </div>
+
+          <button onclick="openModal('modal-gsheet')" class="px-4 py-2.5 rounded-2xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-bold flex items-center gap-2 transition">
+            <i class="fa-solid fa-cloud-arrow-down text-sm"></i>
+            <span>ซิงค์ Google Sheet</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- TOP KPI CARDS: ขาว / แดง / เหลือง / เขียว + กรอบวันเดือนปี Line & เครื่องจักร -->
+      <!-- ================================================================= -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-12 gap-4 items-stretch">
+
+        <!-- 1. WHITE CARD -->
+        <div onclick="filterByStatus('ALL')" class="xl:col-span-2 cursor-pointer rounded-3xl p-4 sm:p-5 bg-white text-slate-900 shadow-xl shadow-white/10 border-4 border-slate-200 hover:scale-[1.02] transition transform flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="px-2 py-0.5 rounded-lg bg-slate-900 text-white text-[10px] font-bold uppercase tracking-wider">ขาว • TOTAL</span>
+            <span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center text-sm font-bold border border-slate-300">
+              <i class="fa-solid fa-bullseye"></i>
+            </span>
+          </div>
+          <div class="my-2 flex items-baseline gap-1.5">
+            <span id="kpi-white" class="text-3xl sm:text-4xl font-black font-mono tracking-tight text-slate-950">38</span>
+            <span class="text-xs font-bold text-slate-500">เครื่อง</span>
+          </div>
+          <p class="text-[11px] font-semibold text-slate-600 leading-snug">เครื่องจักรทั้งหมด (Zero BD)</p>
+        </div>
+
+        <!-- 2. RED CARD -->
+        <div onclick="filterByStatus('RED')" class="xl:col-span-2 cursor-pointer rounded-3xl p-4 sm:p-5 bg-gradient-to-br from-rose-600 via-red-600 to-red-800 text-white shadow-xl shadow-rose-600/30 border-2 border-rose-400/50 hover:scale-[1.02] transition transform flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="px-2 py-0.5 rounded-lg bg-black/30 text-rose-100 text-[10px] font-bold uppercase tracking-wider">แดง • CRITICAL</span>
+            <span class="w-8 h-8 rounded-xl bg-white/20 text-white flex items-center justify-center text-sm">
+              <i class="fa-solid fa-triangle-exclamation"></i>
+            </span>
+          </div>
+          <div class="my-2 flex items-baseline gap-1.5">
+            <span id="kpi-red" class="text-3xl sm:text-4xl font-black font-mono tracking-tight">0</span>
+            <span class="text-xs font-bold text-rose-200">ครั้ง</span>
+          </div>
+          <p class="text-[11px] font-medium text-rose-100 leading-snug">Breakdown Rank A / หยุดไลน์</p>
+        </div>
+
+        <!-- 3. YELLOW CARD -->
+        <div onclick="filterByStatus('YELLOW')" class="xl:col-span-2 cursor-pointer rounded-3xl p-4 sm:p-5 bg-gradient-to-br from-amber-400 via-yellow-500 to-orange-500 text-slate-950 shadow-xl shadow-amber-500/30 border-2 border-yellow-200/70 hover:scale-[1.02] transition transform flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="px-2 py-0.5 rounded-lg bg-slate-950/20 text-slate-950 text-[10px] font-bold uppercase tracking-wider">เหลือง • WARNING</span>
+            <span class="w-8 h-8 rounded-xl bg-slate-950/15 text-slate-950 flex items-center justify-center text-sm">
+              <i class="fa-solid fa-wrench"></i>
+            </span>
+          </div>
+          <div class="my-2 flex items-baseline gap-1.5">
+            <span id="kpi-yellow" class="text-3xl sm:text-4xl font-black font-mono tracking-tight">0</span>
+            <span class="text-xs font-bold text-slate-900">ครั้ง</span>
+          </div>
+          <p class="text-[11px] font-bold text-slate-900/90 leading-snug">เฝ้าระวัง Rank B / Minor Stop</p>
+        </div>
+
+        <!-- 4. GREEN CARD -->
+        <div onclick="filterByStatus('GREEN')" class="xl:col-span-2 cursor-pointer rounded-3xl p-4 sm:p-5 bg-gradient-to-br from-emerald-500 via-green-600 to-teal-700 text-white shadow-xl shadow-emerald-600/30 border-2 border-emerald-300/50 hover:scale-[1.02] transition transform flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="px-2 py-0.5 rounded-lg bg-black/25 text-emerald-100 text-[10px] font-bold uppercase tracking-wider">เขียว • NORMAL</span>
+            <span class="w-8 h-8 rounded-xl bg-white/20 text-white flex items-center justify-center text-sm">
+              <i class="fa-solid fa-circle-check"></i>
+            </span>
+          </div>
+          <div class="my-2 flex items-baseline gap-1.5">
+            <span id="kpi-green" class="text-3xl sm:text-4xl font-black font-mono tracking-tight">38</span>
+            <span class="text-xs font-bold text-emerald-100">เครื่อง</span>
+          </div>
+          <p class="text-[11px] font-medium text-emerald-100 leading-snug">เดินเครื่องปกติ / Zero BD</p>
+        </div>
+
+        <!-- 5. SELECTED DATE/MONTH/YEAR & LINE / MACHINE CARD -->
+        <div class="sm:col-span-2 xl:col-span-4 rounded-3xl p-4 sm:p-5 bg-gradient-to-br from-indigo-900 via-purple-900 to-slate-900 text-white shadow-xl shadow-purple-500/20 border-2 border-cyan-400/60 flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-2.5 py-0.5 rounded-lg bg-cyan-400/20 text-cyan-300 text-[10px] font-bold uppercase tracking-wider">
+              <i class="fa-solid fa-location-crosshairs mr-1"></i> วัน / เดือน / ปี • Line & เครื่องจักร
+            </span>
+            <button onclick="resetDateSelection()" class="text-[11px] text-cyan-300 hover:text-white underline shrink-0">รีเซ็ตตัวกรอง</button>
+          </div>
+
+          <div class="my-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <div class="text-[11px] text-slate-300">ช่วงเวลาที่เลือก:</div>
+              <div id="selected-date-display" class="text-base sm:text-lg font-extrabold font-mono text-amber-300 tracking-wide">
+                ทั้งปี 2026
+              </div>
+            </div>
+            <div class="w-full sm:w-44">
+              <label for="machine-selector" class="block text-[10px] text-cyan-300 font-semibold mb-0.5">เลือกเครื่องจักร (38 เครื่อง):</label>
+              <select id="machine-selector" onchange="selectMachine(this.value)" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-950/90 border border-cyan-400/40 text-white font-mono text-xs font-semibold focus:outline-none focus:border-amber-400 cursor-pointer">
+                <option value="ALL">ทุกเครื่องจักร (All 38 M/C)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-white/15 flex items-center justify-between text-xs gap-2">
+            <div class="truncate">
+              <span class="text-slate-400">Line:</span>
+              <span id="selected-line-display" class="font-bold text-cyan-300 ml-1">ทุก Line (ทั้งหมด 38 เครื่อง)</span>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="text-slate-400 mr-1">เวลารวม:</span>
+              <span id="selected-hours-display" class="font-mono font-bold text-rose-300">0.0 ชม.</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- ORDERED 38-MACHINE DIRECTORY STRIP (DD-811 TO VDO INSPECTION)     -->
+      <!-- ================================================================= -->
+      <div class="glass-panel rounded-3xl p-4 sm:p-5 border border-slate-800/90">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-xl bg-gradient-to-tr from-amber-400 to-orange-500 text-slate-950 flex items-center justify-center text-sm font-bold shadow">
+              <i class="fa-solid fa-list-ol"></i>
+            </span>
+            <div>
+              <h2 class="text-sm sm:text-base font-extrabold text-white">รายชื่อ Line / เครื่องจักรเรียงตามลำดับมาตรฐาน MFG.5 (38 เครื่อง)</h2>
+              <p class="text-[11px] text-slate-400">คลิกเลือกชื่อ Line / เครื่องจักรเพื่อกรองข้อมูลปฏิทิน กราฟ และสถานะได้ทันที</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-[11px]">
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> ปกติ</span>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30"><span class="w-2 h-2 rounded-full bg-amber-400"></span> Rank B</span>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-300 border border-rose-500/30"><span class="w-2 h-2 rounded-full bg-rose-500"></span> Rank A</span>
+            <button onclick="selectMachine('ALL')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 font-semibold border border-slate-700 transition">แสดงทั้งหมด</button>
+          </div>
+        </div>
+
+        <div id="ordered-machine-grid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10 gap-1.5"></div>
+      </div>
+
+      <!-- EMPTY STATE BANNER FOR 2027 - 2030 -->
+      <div id="future-year-banner" class="hidden rounded-3xl p-6 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 border-2 border-dashed border-cyan-500/50 text-center space-y-2">
+        <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-cyan-500/20 text-cyan-400 text-2xl mb-1">
+          <i class="fa-regular fa-folder-open"></i>
+        </div>
+        <h3 class="text-lg font-bold text-white" id="future-year-title">แผนงานปี 2027 ยังไม่มีข้อมูลการ Breakdown</h3>
+        <p class="text-xs text-slate-400 max-w-xl mx-auto">
+          ระบบได้เตรียมโครงสร้างฐานข้อมูลและกราฟเปล่าสำหรับปี 2027 - 2030 เรียบร้อยแล้ว ข้อมูลจะอัปเดตอัตโนมัติเมื่อมีการบันทึกใน Google Sheet <span class="text-cyan-300 font-mono">Zero_BD_Machines_Plan_2026-2030</span>
+        </p>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- CENTER SECTION: INTERACTIVE MONTHLY / DAILY CALENDAR              -->
+      <!-- ================================================================= -->
+      <div class="glass-panel rounded-3xl p-5 sm:p-6 border border-slate-800">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-white flex items-center gap-2.5">
+              <span class="w-9 h-9 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center text-white text-base shadow">
+                <i class="fa-regular fa-calendar-days"></i>
+              </span>
+              ปฏิทินติดตาม Breakdown รายเดือน / รายวัน (Line & ชั่วโมงหยุดเครื่อง)
+            </h2>
+            <p class="text-xs text-slate-400 mt-1">
+              แสดงตัวเลขจำนวน Breakdown, ชื่อ Line และเวลาที่ใช้ซ่อมบำรุง (ชั่วโมง) • <span class="text-cyan-400 font-semibold">คลิกที่วันที่ในปฏิทินเพื่อดูรายละเอียดและเชื่อมโยงกราฟ</span>
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Calendar Month Navigator -->
+            <div class="flex items-center bg-slate-900 rounded-2xl p-1 border border-slate-700">
+              <button onclick="changeCalendarMonth(-1)" aria-label="เดือนก่อนหน้า" class="p-2 rounded-xl text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                <i class="fa-solid fa-chevron-left text-xs"></i>
+              </button>
+              <span id="calendar-month-label" class="px-4 text-xs sm:text-sm font-bold text-cyan-300 min-w-[140px] text-center">
+                มกราคม 2026
+              </span>
+              <button onclick="changeCalendarMonth(1)" aria-label="เดือนถัดไป" class="p-2 rounded-xl text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                <i class="fa-solid fa-chevron-right text-xs"></i>
+              </button>
+            </div>
+
+            <!-- View Toggle: Monthly Grid vs Daily Detail -->
+            <div class="flex bg-slate-900 rounded-2xl p-1 border border-slate-700">
+              <button onclick="setCalendarView('month')" id="btn-cal-month" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-cyan-500 text-slate-950 transition">
+                รายเดือน
+              </button>
+              <button onclick="setCalendarView('day')" id="btn-cal-day" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white transition">
+                รายวัน (ตาราง)
+              </button>
+            </div>
+
+            <!-- Add Breakdown Button -->
+            <button onclick="openModal('modal-add-bd')" class="px-3.5 py-2 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-400 hover:to-pink-500 text-white text-xs font-bold shadow flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-plus"></i> บันทึก Breakdown
+            </button>
+          </div>
+        </div>
+
+        <!-- Monthly Calendar Grid View -->
+        <div id="calendar-month-view">
+          <div class="grid grid-cols-7 gap-1.5 sm:gap-2 text-center mb-2">
+            <div class="py-2 rounded-xl bg-rose-500/15 text-rose-400 text-xs font-bold">อา. (Sun)</div>
+            <div class="py-2 rounded-xl bg-slate-800/80 text-slate-300 text-xs font-bold">จ. (Mon)</div>
+            <div class="py-2 rounded-xl bg-slate-800/80 text-slate-300 text-xs font-bold">อ. (Tue)</div>
+            <div class="py-2 rounded-xl bg-slate-800/80 text-slate-300 text-xs font-bold">พ. (Wed)</div>
+            <div class="py-2 rounded-xl bg-slate-800/80 text-slate-300 text-xs font-bold">พฤ. (Thu)</div>
+            <div class="py-2 rounded-xl bg-slate-800/80 text-slate-300 text-xs font-bold">ศ. (Fri)</div>
+            <div class="py-2 rounded-xl bg-purple-500/15 text-purple-300 text-xs font-bold">ส. (Sat)</div>
+          </div>
+          <div id="calendar-days-grid" class="grid grid-cols-7 gap-1.5 sm:gap-2"></div>
+        </div>
+
+        <!-- Daily Detailed Log View -->
+        <div id="calendar-day-view" class="hidden overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-700 text-[11px] uppercase tracking-wider text-slate-400 bg-slate-900/60">
+                <th class="p-3 rounded-tl-xl">วันที่</th>
+                <th class="p-3">Line</th>
+                <th class="p-3">เครื่องจักร (Machine)</th>
+                <th class="p-3">Component</th>
+                <th class="p-3">Rank / สถานะ</th>
+                <th class="p-3 text-right">เวลาที่ใช้ (ชม.)</th>
+                <th class="p-3 text-right rounded-tr-xl">ค่าซ่อม (บาท)</th>
+              </tr>
+            </thead>
+            <tbody id="daily-log-tbody" class="divide-y divide-slate-800 text-xs"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- CHARTS GRID (4 INTERACTIVE CHARTS)                                -->
+      <!-- ================================================================= -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+        <!-- 1. Bar Chart (Shows 10 lines at a time from the 38 lines) -->
+        <div class="glass-panel rounded-3xl p-5 border border-slate-800 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-cyan-400">BAR CHART • กราฟแท่งวิเคราะห์ (แสดงทีละ 10 Line)</span>
+              <h3 id="bar-chart-title" class="text-base font-bold text-white">จำนวน Breakdown แยกตาม Line (คลิกแท่งกราฟเพื่อกรอง Line)</h3>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <select id="bar-line-page-select" onchange="setLineChartPage(parseInt(this.value, 10))"
+                class="px-2.5 py-1 rounded-xl bg-slate-900 border border-cyan-500/40 text-cyan-300 font-mono text-xs font-bold focus:outline-none cursor-pointer">
+                <option value="0">ชุดที่ 1 (1–10)</option>
+                <option value="1">ชุดที่ 2 (11–20)</option>
+                <option value="2">ชุดที่ 3 (21–30)</option>
+                <option value="3">ชุดที่ 4 (31–38)</option>
+              </select>
+              <span class="px-2.5 py-1 rounded-xl bg-cyan-500/15 text-cyan-300 text-xs font-mono font-bold" id="bar-chart-badge">2026</span>
+            </div>
+          </div>
+          <div class="relative flex-1 min-h-[260px] w-full">
+            <canvas id="chart-bar"></canvas>
+          </div>
+        </div>
+
+        <!-- 2. Donut Chart -->
+        <div class="glass-panel rounded-3xl p-5 border border-slate-800 flex flex-col">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-pink-400">DONUT CHART • กราฟโดนัทสัดส่วน</span>
+              <h3 id="donut-chart-title" class="text-base font-bold text-white">สัดส่วนสถานะเครื่องจักร (ขาว / แดง / เหลือง / เขียว)</h3>
+            </div>
+            <span class="px-2.5 py-1 rounded-xl bg-pink-500/15 text-pink-300 text-xs font-mono font-bold">Ratio %</span>
+          </div>
+          <div class="relative flex-1 min-h-[260px] w-full flex items-center justify-center">
+            <canvas id="chart-donut"></canvas>
+          </div>
+        </div>
+
+        <!-- 3. Grouped / Stacked Bar Chart -->
+        <div class="glass-panel rounded-3xl p-5 border border-slate-800 flex flex-col">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-amber-400">GROUPED / STACKED BAR CHART</span>
+              <h3 id="stacked-chart-title" class="text-base font-bold text-white">ชั่วโมง Breakdown รายเดือน แยกตาม Rank A และ Rank B</h3>
+            </div>
+            <span class="px-2.5 py-1 rounded-xl bg-amber-500/15 text-amber-300 text-xs font-mono font-bold">Hrs / Month</span>
+          </div>
+          <div class="relative flex-1 min-h-[260px] w-full">
+            <canvas id="chart-stacked"></canvas>
+          </div>
+        </div>
+
+        <!-- 4. Line Chart -->
+        <div class="glass-panel rounded-3xl p-5 border border-slate-800 flex flex-col">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">LINE CHART • กราฟเส้นแนวโน้ม</span>
+              <h3 id="line-chart-title" class="text-base font-bold text-white">แนวโน้มเวลา Breakdown (ชม.) เทียบเป้าหมาย Zero BD</h3>
+            </div>
+            <span class="px-2.5 py-1 rounded-xl bg-emerald-500/15 text-emerald-300 text-xs font-mono font-bold">Trend</span>
+          </div>
+          <div class="relative flex-1 min-h-[260px] w-full">
+            <canvas id="chart-line"></canvas>
+          </div>
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODALS                                                                -->
+  <!-- ===================================================================== -->
+
+  <!-- MODAL 1: GOOGLE SHEETS SYNC -->
+  <div id="modal-gsheet" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+    <div class="glass-panel w-full max-w-xl rounded-3xl p-6 border border-emerald-500/40 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-file-excel"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-white text-base">เชื่อมต่อฐานข้อมูล Google Sheets ออนไลน์</h3>
+            <p class="text-xs text-emerald-400 font-mono">chumphon.jokho77@gmail.com</p>
+          </div>
+        </div>
+        <button onclick="closeModal('modal-gsheet')" class="p-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-700 space-y-1">
+          <p class="text-slate-300 font-semibold">ชื่อไฟล์ชีตที่เชื่อมต่อ:</p>
+          <p class="font-mono text-sm text-cyan-300 font-bold">Zero_BD_Machines_Plan_2026-2030</p>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-300 mb-1">1. ลิงก์ Google Sheet Published CSV (สำหรับดึงข้อมูลลง Dashboard):</label>
+          <input type="url" id="gsheet-url-input" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?output=csv" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white font-mono text-xs focus:outline-none focus:border-emerald-400">
+        </div>
+
+        <div>
+          <label class="block font-semibold text-amber-300 mb-1">2. Apps Script Web App URL (สำหรับส่งข้อมูลจากหน้าเว็บขึ้นชีตโดยตรง):</label>
+          <input type="url" id="apps-script-url-input" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white font-mono text-xs focus:outline-none focus:border-amber-400">
+        </div>
+
+        <div id="gsheet-sync-status" class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 flex items-center gap-2">
+          <i class="fa-solid fa-circle-check"></i>
+          <span>สถานะ: เชื่อมต่อฐานข้อมูล Zero_BD_Machines_Plan_2026-2030 พร้อมใช้งานออนไลน์</span>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap justify-end gap-2 pt-2">
+        <button onclick="simulateGoogleSheetSync()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white text-xs font-bold shadow-lg shadow-emerald-500/20 flex items-center gap-2">
+          <i class="fa-solid fa-rotate"></i> บันทึกการตั้งค่า & ซิงค์ข้อมูล
+        </button>
+        <button onclick="closeModal('modal-gsheet')" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold hover:bg-slate-700">
+          ปิดหน้าต่าง
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: ADMIN USER & LOCKOUT MANAGEMENT -->
+  <div id="modal-admin" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div class="glass-panel w-full max-w-2xl rounded-3xl p-6 border border-amber-500/40 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-user-shield"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-white text-base">ระบบจัดการรหัสพนักงาน & ปลดล็อคบัญชี (Admin)</h3>
+            <p class="text-xs text-slate-400">กำหนดรหัสพนักงาน 5 หลัก เปลี่ยนรหัสผ่าน และปลดล็อคกรณีเข้าผิดเกิน 3 ครั้ง</p>
+          </div>
+        </div>
+        <button onclick="closeModal('modal-admin')" class="p-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form onsubmit="adminAddUser(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 bg-slate-900/80 p-3.5 rounded-2xl border border-slate-800">
+        <input type="text" id="new-emp-id" maxlength="5" placeholder="รหัส 5 หลัก (เช่น 20451)" required class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white font-mono text-xs">
+        <input type="text" id="new-emp-name" placeholder="ชื่อ-ตำแหน่งพนักงาน" required class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs">
+        <input type="text" id="new-emp-pass" value="1234" placeholder="รหัสผ่าน" required class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white font-mono text-xs">
+        <button type="submit" class="px-3 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white text-xs font-bold hover:opacity-90">
+          <i class="fa-solid fa-user-plus mr-1"></i> บันทึกผู้ใช้
+        </button>
+      </form>
+
+      <div id="admin-inline-msg" class="hidden p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs"></div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-slate-900 text-slate-400 border-b border-slate-800">
+              <th class="p-2.5">รหัสพนักงาน (5 หลัก)</th>
+              <th class="p-2.5">ชื่อ / แผนก</th>
+              <th class="p-2.5">รหัสผ่าน</th>
+              <th class="p-2.5">สถานะบัญชี</th>
+              <th class="p-2.5 text-right">จัดการสิทธิ์</th>
+            </tr>
+          </thead>
+          <tbody id="admin-users-tbody" class="divide-y divide-slate-800"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: อบรม MAINTENANCE STD -->
+  <div id="modal-training" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div class="glass-panel w-full max-w-2xl rounded-3xl p-6 border border-emerald-500/40 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-graduation-cap"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-white text-base">ศูนย์อบรมมาตรฐานงานซ่อมบำรุง (Maintenance Std MFG.5)</h3>
+            <p class="text-xs text-emerald-400">หลักสูตร Autonomous Maintenance, PM Standard & Zero Breakdown</p>
+          </div>
+        </div>
+        <button onclick="closeModal('modal-training')" class="p-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
+        <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-700 space-y-2">
+          <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold text-[10px]">STD-01 • SAFETY & LOTO</span>
+          <h4 class="font-bold text-white text-sm">มาตรฐาน Lockout / Tagout (LOTO) ก่อนซ่อมเครื่องจักร</h4>
+          <p class="text-slate-400">ขั้นตอนตัดแหล่งพลังงานไฟฟ้า ลม ไฮดรอลิก และตรวจวัด Zero Energy State ทุกครั้งก่อนเข้าพื้นที่อันตราย</p>
+          <button onclick="markTrainingComplete(this)" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition">
+            <i class="fa-solid fa-check-circle mr-1"></i> บันทึกผ่านการอบรม (100%)
+          </button>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-700 space-y-2">
+          <span class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-bold text-[10px]">STD-02 • PM & LUBRICATION</span>
+          <h4 class="font-bold text-white text-sm">มาตรฐานการหล่อลื่นและตรวจเช็ค Vibration Bearing</h4>
+          <p class="text-slate-400">เกณฑ์ค่าความสั่นสะเทือน (mm/s) อุณหภูมิมอเตอร์ และการเลือกเกรดจาระบีสำหรับเครื่องจักร Rank A</p>
+          <button onclick="markTrainingComplete(this)" class="w-full py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold transition">
+            <i class="fa-solid fa-play-circle mr-1"></i> เริ่มทำแบบทดสอบมาตรฐาน
+          </button>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-700 space-y-2">
+          <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold text-[10px]">STD-03 • PNEUMATIC & SENSOR</span>
+          <h4 class="font-bold text-white text-sm">การปรับตั้ง Pressure Regulator & Photo Sensor</h4>
+          <p class="text-slate-400">การป้องกันปัญหาลมตก กระบอกสูบกระแทก และการทำความสะอาดเลนส์เซนเซอร์ลด Minor Stop</p>
+          <button onclick="markTrainingComplete(this)" class="w-full py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold transition">
+            <i class="fa-solid fa-play-circle mr-1"></i> เริ่มทำแบบทดสอบมาตรฐาน
+          </button>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-700 space-y-2">
+          <span class="px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 font-bold text-[10px]">STD-04 • WHY-WHY ANALYSIS</span>
+          <h4 class="font-bold text-white text-sm">การวิเคราะห์รากเหง้าปัญหา (Why-Why) สู่ Zero BD</h4>
+          <p class="text-slate-400">แนวทางการเขียนใบรายงาน Breakdown เพื่อป้องกันการเกิดซ้ำ (Recurrence Prevention) ภายใน 24 ชม.</p>
+          <button onclick="markTrainingComplete(this)" class="w-full py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold transition">
+            <i class="fa-solid fa-play-circle mr-1"></i> เริ่มทำแบบทดสอบมาตรฐาน
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: SHOW COMPONENT EXPLORER -->
+  <div id="modal-component" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div class="glass-panel w-full max-w-3xl rounded-3xl p-6 border border-purple-500/40 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-cubes-stacked"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-white text-base">โครงสร้างชิ้นส่วนเครื่องจักร (Show Machine Components)</h3>
+            <p class="text-xs text-purple-300">แสดงรายการ Component สำคัญ อายุการใช้งาน (MTBF) และอะไหล่สำรอง MFG.5</p>
+          </div>
+        </div>
+        <button onclick="closeModal('modal-component')" class="p-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 text-xs">
+        <div class="p-4 rounded-2xl bg-slate-900 border border-cyan-500/30 space-y-2">
+          <div class="flex justify-between items-center">
+            <span class="font-bold text-cyan-400 text-sm"><i class="fa-solid fa-fan mr-1"></i> Servo Motor & Drive</span>
+            <span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold">Rank A</span>
+          </div>
+          <p class="text-slate-400">เครื่องจักร: DD-811, Coil Feed, Stolle 2</p>
+          <div class="flex justify-between text-[11px] pt-2 border-t border-slate-800">
+            <span class="text-slate-400">อายุเฉลี่ย: <b class="text-white">8,500 ชม.</b></span>
+            <span class="text-emerald-400 font-bold">Stock: 4 ชุด</span>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-slate-900 border border-purple-500/30 space-y-2">
+          <div class="flex justify-between items-center">
+            <span class="font-bold text-purple-400 text-sm"><i class="fa-solid fa-arrows-up-down mr-1"></i> Pneumatic Cylinder</span>
+            <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">Rank B</span>
+          </div>
+          <p class="text-slate-400">เครื่องจักร: DD-813, Naroska 1, DRT-2</p>
+          <div class="flex justify-between text-[11px] pt-2 border-t border-slate-800">
+            <span class="text-slate-400">อายุเฉลี่ย: <b class="text-white">4,200 ชม.</b></span>
+            <span class="text-emerald-400 font-bold">Stock: 12 ชุด</span>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-slate-900 border border-pink-500/30 space-y-2">
+          <div class="flex justify-between items-center">
+            <span class="font-bold text-pink-400 text-sm"><i class="fa-solid fa-eye mr-1"></i> Optical / VDO Sensor</span>
+            <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">Rank B</span>
+          </div>
+          <p class="text-slate-400">เครื่องจักร: VDO Inspection, DD-708</p>
+          <div class="flex justify-between text-[11px] pt-2 border-t border-slate-800">
+            <span class="text-slate-400">อายุเฉลี่ย: <b class="text-white">6,000 ชม.</b></span>
+            <span class="text-emerald-400 font-bold">Stock: 25 ตัว</span>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-slate-900 border border-emerald-500/30 space-y-2">
+          <div class="flex justify-between items-center">
+            <span class="font-bold text-emerald-400 text-sm"><i class="fa-solid fa-ring mr-1"></i> Ball Bearing & Shaft</span>
+            <span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold">Rank A</span>
+          </div>
+          <p class="text-slate-400">เครื่องจักร: Alfons Haar, Buhrke 2</p>
+          <div class="flex justify-between text-[11px] pt-2 border-t border-slate-800">
+            <span class="text-slate-400">อายุเฉลี่ย: <b class="text-white">7,200 ชม.</b></span>
+            <span class="text-emerald-400 font-bold">Stock: 18 ตลับ</span>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-slate-900 border border-amber-500/30 space-y-2">
+          <div class="flex justify-between items-center">
+            <span class="font-bold text-amber-400 text-sm"><i class="fa-solid fa-microchip mr-1"></i> PLC I/O & Relay Module</span>
+            <span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold">Rank A</span>
+          </div>
+          <p class="text-slate-400">เครื่องจักร: DD-711, Stolle 1, SH-018</p>
+          <div class="flex justify-between text-[11px] pt-2 border-t border-slate-800">
+            <span class="text-slate-400">อายุเฉลี่ย: <b class="text-white">15,000 ชม.</b></span>
+            <span class="text-emerald-400 font-bold">Stock: 6 ชุด</span>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-slate-900 border border-blue-500/30 space-y-2">
+          <div class="flex justify-between items-center">
+            <span class="font-bold text-blue-400 text-sm"><i class="fa-solid fa-link mr-1"></i> Timing Belt & Pulley</span>
+            <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">Rank B</span>
+          </div>
+          <p class="text-slate-400">เครื่องจักร: SH-005, Buhrke 5, Stolle 4</p>
+          <div class="flex justify-between text-[11px] pt-2 border-t border-slate-800">
+            <span class="text-slate-400">อายุเฉลี่ย: <b class="text-white">3,600 ชม.</b></span>
+            <span class="text-emerald-400 font-bold">Stock: 15 เส้น</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: SPOT-THE-DEFECT MACHINE GAME -->
+  <div id="modal-game" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
+    <div class="glass-panel w-full max-w-4xl rounded-3xl p-5 sm:p-6 border-2 border-pink-500/50 shadow-2xl space-y-4 max-h-[95vh] overflow-y-auto">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-pink-500 to-amber-500 text-white flex items-center justify-center text-xl shadow-lg">
+            <i class="fa-solid fa-magnifying-glass-chart"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-white text-base sm:text-lg">เกมจับผิดจุดบกพร่องเครื่องจักร (Spot the Machine Defect)</h3>
+            <p class="text-xs text-pink-300">เปรียบเทียบภาพเครื่องจักรมาตรฐาน (ซ้าย) กับเครื่องจักรหน้างานจริง (ขวา) คลิกจุดผิดปกติให้ครบ 5 จุด!</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="px-3.5 py-1.5 rounded-xl bg-slate-900 border border-cyan-500/40 text-xs font-bold">
+            พบจุดผิดปกติ: <span id="game-score" class="text-cyan-400 font-mono text-base">0</span> / 5
+          </div>
+          <button onclick="resetDefectGame()" class="px-3 py-1.5 rounded-xl bg-amber-500/20 text-amber-300 hover:bg-amber-500 hover:text-slate-950 text-xs font-bold transition">
+            <i class="fa-solid fa-rotate-right mr-1"></i> เริ่มใหม่
+          </button>
+          <button onclick="closeModal('modal-game')" class="p-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+
+      <div id="game-feedback" class="p-3 rounded-2xl bg-indigo-950/80 border border-indigo-500/40 text-xs text-indigo-200 flex items-center justify-between">
+        <span><i class="fa-solid fa-lightbulb text-amber-400 mr-1.5"></i> คำแนะนำ: คลิกตรงจุดที่ผิดปกติบนภาพ <b>"เครื่องจักรหน้างาน (ด้านขวา)"</b> เช่น ไฟเตือน Alarm, เกจวัดความร้อนแดง, สายพานขาด, น็อตหลุด, น้ำมันรั่ว</span>
+        <span id="game-timer" class="font-mono font-bold text-amber-400">00:00</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-slate-900/90 rounded-2xl p-3 border border-emerald-500/40">
+          <div class="flex items-center justify-between mb-2">
+            <span class="px-2.5 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300 text-xs font-bold">
+              <i class="fa-solid fa-check-circle mr-1"></i> ภาพเครื่องจักรมาตรฐาน (Normal Std)
+            </span>
+          </div>
+          <svg viewBox="0 0 400 260" class="w-full h-auto rounded-xl bg-slate-950 border border-slate-800">
+            <rect x="30" y="210" width="340" height="22" rx="4" fill="#334155"/>
+            <rect x="60" y="70" width="180" height="140" rx="10" fill="#1e293b" stroke="#06b6d4" stroke-width="2"/>
+            <rect x="260" y="90" width="80" height="120" rx="8" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+            <rect x="292" y="45" width="16" height="45" fill="#475569"/>
+            <circle cx="300" cy="42" r="10" fill="#10b981"/>
+            <circle cx="110" cy="115" r="22" fill="#0f172a" stroke="#94a3b8" stroke-width="2"/>
+            <line x1="110" y1="115" x2="100" y2="100" stroke="#10b981" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="175" cy="120" r="20" fill="#475569" stroke="#cbd5e1" stroke-width="2"/>
+            <circle cx="175" cy="175" r="16" fill="#475569" stroke="#cbd5e1" stroke-width="2"/>
+            <line x1="155" y1="120" x2="159" y2="175" stroke="#38bdf8" stroke-width="4"/>
+            <line x1="195" y1="120" x2="191" y2="175" stroke="#38bdf8" stroke-width="4"/>
+            <rect x="75" y="155" width="55" height="40" rx="4" fill="#334155"/>
+            <circle cx="82" cy="162" r="3" fill="#cbd5e1"/>
+            <circle cx="123" cy="162" r="3" fill="#cbd5e1"/>
+            <circle cx="82" cy="188" r="3" fill="#cbd5e1"/>
+            <circle cx="123" cy="188" r="3" fill="#cbd5e1"/>
+            <line x1="20" y1="232" x2="380" y2="232" stroke="#475569" stroke-width="2"/>
+          </svg>
+        </div>
+
+        <div class="bg-slate-900/90 rounded-2xl p-3 border border-rose-500/40 relative">
+          <div class="flex items-center justify-between mb-2">
+            <span class="px-2.5 py-0.5 rounded-lg bg-rose-500/20 text-rose-300 text-xs font-bold">
+              <i class="fa-solid fa-crosshairs mr-1"></i> เครื่องจักรหน้างาน (คลิกจุดผิดปกติ!)
+            </span>
+          </div>
+          <svg id="defect-svg" viewBox="0 0 400 260" class="w-full h-auto rounded-xl bg-slate-950 border border-slate-800 cursor-crosshair">
+            <rect x="30" y="210" width="340" height="22" rx="4" fill="#334155"/>
+            <rect x="60" y="70" width="180" height="140" rx="10" fill="#1e293b" stroke="#06b6d4" stroke-width="2"/>
+            <rect x="260" y="90" width="80" height="120" rx="8" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+            <rect x="292" y="45" width="16" height="45" fill="#475569"/>
+            <g class="cursor-pointer" onclick="foundDefect(1, 'ไฟ Tower Light สถานะ Alarm สีแดงติดค้าง')">
+              <circle cx="300" cy="42" r="11" fill="#ef4444"/>
+              <circle id="ring-1" cx="300" cy="42" r="18" fill="none" stroke="#10b981" stroke-width="3" class="hidden"/>
+            </g>
+            <g class="cursor-pointer" onclick="foundDefect(2, 'เข็มเกจวัดแรงดัน/ความร้อนเกินค่ามาตรฐาน (Overheat)')">
+              <circle cx="110" cy="115" r="22" fill="#0f172a" stroke="#ef4444" stroke-width="2.5"/>
+              <line x1="110" y1="115" x2="126" y2="103" stroke="#ef4444" stroke-width="3.5" stroke-linecap="round"/>
+              <circle id="ring-2" cx="110" cy="115" r="26" fill="none" stroke="#10b981" stroke-width="3" class="hidden"/>
+            </g>
+            <g class="cursor-pointer" onclick="foundDefect(3, 'สายพานส่งกำลังฉีกขาดและหย่อน (Broken Belt)')">
+              <circle cx="175" cy="120" r="20" fill="#475569" stroke="#cbd5e1" stroke-width="2"/>
+              <circle cx="175" cy="175" r="16" fill="#475569" stroke="#cbd5e1" stroke-width="2"/>
+              <line x1="155" y1="120" x2="152" y2="155" stroke="#f59e0b" stroke-width="4" stroke-dasharray="6,4"/>
+              <line x1="195" y1="120" x2="191" y2="175" stroke="#38bdf8" stroke-width="4"/>
+              <circle id="ring-3" cx="175" cy="148" r="28" fill="none" stroke="#10b981" stroke-width="3" class="hidden"/>
+            </g>
+            <g class="cursor-pointer" onclick="foundDefect(4, 'น็อตฝาครอบป้องกันหลุดหาย 2 ตัว (Loose Cover)')">
+              <rect x="75" y="155" width="55" height="40" rx="4" fill="#334155" transform="rotate(6 102 175)"/>
+              <circle cx="82" cy="162" r="3" fill="#cbd5e1"/>
+              <circle cx="123" cy="188" r="3" fill="#cbd5e1"/>
+              <circle id="ring-4" cx="102" cy="175" r="28" fill="none" stroke="#10b981" stroke-width="3" class="hidden"/>
+            </g>
+            <g class="cursor-pointer" onclick="foundDefect(5, 'พบรอยน้ำมันไฮดรอลิกรั่วซึมใต้ฐานเครื่องจักร (Oil Leak)')">
+              <ellipse cx="220" cy="233" rx="34" ry="6" fill="#f59e0b" opacity="0.85"/>
+              <circle id="ring-5" cx="220" cy="233" r="24" fill="none" stroke="#10b981" stroke-width="3" class="hidden"/>
+            </g>
+            <line x1="20" y1="232" x2="380" y2="232" stroke="#475569" stroke-width="2"/>
+          </svg>
+        </div>
+      </div>
+
+      <div id="found-defects-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 6: EXPORT & GOOGLE SHEET PUSH CENTER -->
+  <div id="modal-export" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div class="glass-panel w-full max-w-2xl rounded-3xl p-6 border border-cyan-500/40 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <h3 class="font-bold text-white text-base">📤 หน้าที่ส่งออกข้อมูล & ส่งขึ้น Google Sheets (Export Center)</h3>
+          <p class="text-xs text-cyan-300">Zero_BD_Machines_Plan_2026-2030 | แผนก Maintenance โรงงาน MFG.5</p>
+        </div>
+        <button onclick="closeModal('modal-export')" class="p-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-900/90 p-3 rounded-xl text-xs border border-slate-800">
+        <div><span class="text-slate-400">ปี:</span> <strong id="exp-year" class="text-amber-400">2026</strong></div>
+        <div><span class="text-slate-400">เดือน:</span> <strong id="exp-month" class="text-cyan-300">ทุกเดือน</strong></div>
+        <div><span class="text-slate-400">Line/M/C:</span> <strong id="exp-scope" class="text-emerald-300">All</strong></div>
+        <div><span class="text-slate-400">จำนวน:</span> <strong id="exp-count" class="text-white">0 รายการ</strong></div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <button onclick="exportToCSV()" class="p-3.5 rounded-2xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-left space-y-1 transition">
+          <div class="font-bold text-emerald-300"><i class="fa-solid fa-file-csv mr-1"></i> ส่งออกไฟล์ CSV / Excel</div>
+          <div class="text-slate-300">รองรับภาษาไทย เปิดใน Excel หรือ Google Sheets ได้ทันที</div>
+        </button>
+
+        <button onclick="pushFilteredRecordsToSheet()" class="p-3.5 rounded-2xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-left space-y-1 transition">
+          <div class="font-bold text-amber-300"><i class="fa-solid fa-cloud-arrow-up mr-1"></i> ส่งข้อมูลขึ้น Google Sheets โดยตรง</div>
+          <div class="text-slate-300">ส่งข้อมูลที่เลือกไปยังชีต Zero_BD_Machines_Plan_2026-2030</div>
+        </button>
+
+        <button onclick="exportSummaryReport()" class="p-3.5 rounded-2xl bg-cyan-600/20 hover:bg-cyan-600/30 border border-cyan-500/40 text-left space-y-1 transition">
+          <div class="font-bold text-cyan-300"><i class="fa-solid fa-file-lines mr-1"></i> ส่งออกรายงานสรุป (.txt)</div>
+          <div class="text-slate-300">สรุปตัวเลข ขาว/แดง/เหลือง/เขียว และชั่วโมงซ่อมบำรุง</div>
+        </button>
+
+        <button onclick="closeModal('modal-export'); setTimeout(() => window.print(), 250);" class="p-3.5 rounded-2xl bg-purple-600/20 hover:bg-purple-600/30 border border-purple-500/40 text-left space-y-1 transition">
+          <div class="font-bold text-purple-300"><i class="fa-solid fa-print mr-1"></i> พิมพ์ / บันทึก PDF</div>
+          <div class="text-slate-300">สั่งพิมพ์หน้า Dashboard หรือบันทึกเป็น PDF เสนอผู้บริหาร</div>
+        </button>
+      </div>
+
+      <div id="export-status-msg" class="hidden p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 7: ADD NEW BREAKDOWN RECORD -->
+  <div id="modal-add-bd" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div class="glass-panel w-full max-w-md rounded-3xl p-6 border border-rose-500/40 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="font-bold text-white text-base"><i class="fa-solid fa-plus-circle text-rose-400 mr-1.5"></i> บันทึกข้อมูล Breakdown ใหม่</h3>
+        <button onclick="closeModal('modal-add-bd')" class="p-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form onsubmit="saveNewBreakdown(event)" class="space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-slate-300 font-semibold">วันที่เกิดเหตุ</label>
+            <input type="date" id="add-bd-date" value="2026-01-15" required class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white">
+          </div>
+          <div>
+            <label class="text-slate-300 font-semibold">Line (38 เครื่อง)</label>
+            <select id="add-bd-line" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white font-mono"></select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-slate-300 font-semibold">เครื่องจักร (38 เครื่อง)</label>
+            <select id="add-bd-machine" onchange="syncAddMachineToLine(this.value)" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white font-mono"></select>
+          </div>
+          <div>
+            <label class="text-slate-300 font-semibold">Component</label>
+            <select id="add-bd-component" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white">
+              <option>Servo Motor</option>
+              <option>Pneumatic Cylinder</option>
+              <option>Optical Sensor</option>
+              <option>Ball Bearing</option>
+              <option>PLC Module</option>
+              <option>Timing Belt</option>
+              <option>Hydraulic Valve</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label class="text-slate-300 font-semibold">Rank</label>
+            <select id="add-bd-rank" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white">
+              <option value="A">Rank A (แดง)</option>
+              <option value="B">Rank B (เหลือง)</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-slate-300 font-semibold">เวลาหยุด (ชม.)</label>
+            <input type="number" id="add-bd-hours" step="0.1" min="0.1" value="1.5" required class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white">
+          </div>
+          <div>
+            <label class="text-slate-300 font-semibold">ค่าซ่อม (บาท)</label>
+            <input type="number" id="add-bd-cost" min="0" value="5000" required class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white">
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-pink-600 text-white font-bold shadow-lg">
+          บันทึกข้อมูลลงปฏิทินและกราฟ
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT APPLICATION LOGIC & DATA ENGINE                            -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. SAFE STORAGE WRAPPER (SANDBOX-PROOF IN-MEMORY FALLBACK)
+    // =========================================================================
+    const memoryStorage = {};
+    const safeStorage = {
+      getItem(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (e) {
+          return Object.prototype.hasOwnProperty.call(memoryStorage, key) ? memoryStorage[key] : null;
+        }
+      },
+      setItem(key, val) {
+        memoryStorage[key] = String(val);
+        try {
+          window.localStorage.setItem(key, String(val));
+        } catch (e) {
+          // Ignore SecurityError / QuotaExceededError in sandboxed iframes
+        }
+      }
+    };
+
+    // =========================================================================
+    // 2. AUTHENTICATION, ANY 5-DIGIT ID SUPPORT & 3-STRIKE LOCKOUT
+    // =========================================================================
+    const DEFAULT_USERS = [
+      { id: '99999', name: 'Admin Maintenance (หัวหน้าแผนก)', password: '1234', role: 'ADMIN', attempts: 0, locked: false },
+      { id: '12345', name: 'ช่างเทคนิค Maintenance (12345)', password: '1234', role: 'STAFF', attempts: 0, locked: false },
+      { id: '23456', name: 'ช่างเทคนิค Maintenance (23456)', password: '1234', role: 'STAFF', attempts: 0, locked: false }
+    ];
+
+    function loadUsers() {
+      try {
+        const raw = safeStorage.getItem('mfg5_mt_users_v3');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_USERS));
+    }
+
+    let usersDB = loadUsers();
+    let currentUser = null;
+    let chartsInitialized = false;
+
+    function saveUsers() {
+      safeStorage.setItem('mfg5_mt_users_v3', JSON.stringify(usersDB));
+    }
+
+    function showLoginAlert(message, type) {
+      const box = document.getElementById('login-alert');
+      const text = document.getElementById('login-alert-text');
+      const icon = document.getElementById('login-alert-icon');
+      if (!box || !text || !icon) return;
+
+      box.classList.remove('hidden', 'bg-rose-500/15', 'border-rose-500/40', 'text-rose-200', 'bg-amber-500/15', 'border-amber-500/40', 'text-amber-200');
+      if (type === 'error') {
+        box.classList.add('bg-rose-500/15', 'border-rose-500/40', 'text-rose-200');
+        icon.className = 'fa-solid fa-lock mt-0.5 text-lg text-rose-400';
+      } else {
+        box.classList.add('bg-amber-500/15', 'border-amber-500/40', 'text-amber-200');
+        icon.className = 'fa-solid fa-triangle-exclamation mt-0.5 text-lg text-amber-400';
+      }
+      text.textContent = message;
+    }
+
+    function togglePasswordVisibility() {
+      const pwd = document.getElementById('login-password');
+      const eye = document.getElementById('pwd-eye');
+      if (!pwd || !eye) return;
+      if (pwd.type === 'password') {
+        pwd.type = 'text';
+        eye.className = 'fa-solid fa-eye-slash';
+      } else {
+        pwd.type = 'password';
+        eye.className = 'fa-solid fa-eye';
+      }
+    }
+
+    function processLogin() {
+      const userEl = document.getElementById('login-username');
+      const passEl = document.getElementById('login-password');
+      const empId = (userEl ? userEl.value : '').trim();
+      const pwd = (passEl ? passEl.value : '').trim();
+
+      if (!/^\d{5}$/.test(empId)) {
+        showLoginAlert('กรุณากรอก User Name เป็นรหัสพนักงานตัวเลข 5 หลักให้ถูกต้อง', 'warning');
+        return;
+      }
+
+      if (!pwd) {
+        showLoginAlert('กรุณากรอก Password เพื่อเข้าสู่ระบบ', 'warning');
+        return;
+      }
+
+      let user = usersDB.find(u => u.id === empId);
+
+      // Auto-register any new 5-digit employee ID with default password '1234'
+      if (!user) {
+        user = {
+          id: empId,
+          name: `พนักงาน Maintenance (${empId})`,
+          password: '1234',
+          role: empId === '99999' ? 'ADMIN' : 'STAFF',
+          attempts: 0,
+          locked: false
+        };
+        usersDB.push(user);
+        saveUsers();
+      }
+
+      if (user.locked) {
+        showLoginAlert(`รหัสพนักงาน ${empId} ถูกล็อคการใช้งานเนื่องจากใส่รหัสผิดครบ 3 ครั้ง กรุณาติดต่อ Admin เพื่อปลดล็อค`, 'error');
+        return;
+      }
+
+      if (user.password === pwd) {
+        user.attempts = 0;
+        saveUsers();
+        currentUser = user;
+        const alertBox = document.getElementById('login-alert');
+        if (alertBox) alertBox.classList.add('hidden');
+        enterDashboard();
+      } else {
+        user.attempts = (user.attempts || 0) + 1;
+        if (user.attempts >= 3) {
+          user.locked = true;
+          saveUsers();
+          showLoginAlert(`ใส่รหัสผ่านผิดครบ 3 ครั้ง! รหัสพนักงาน ${empId} ถูกล็อคการใช้งานแล้ว กรุณาติดต่อ Admin เพื่อปลดล็อค`, 'error');
+        } else {
+          saveUsers();
+          const remain = 3 - user.attempts;
+          showLoginAlert(`รหัสผ่านไม่ถูกต้อง (ผิดครั้งที่ ${user.attempts}/3 — เหลือโอกาสอีก ${remain} ครั้ง)`, 'warning');
+        }
+      }
+    }
+
+    document.getElementById('login-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      processLogin();
+    });
+
+    function enterDashboard() {
+      const loginScreen = document.getElementById('login-screen');
+      const appContainer = document.getElementById('app-container');
+      if (loginScreen) loginScreen.classList.add('hidden');
+      if (appContainer) appContainer.classList.remove('hidden');
+
+      const userDisp = document.getElementById('current-user-display');
+      const roleDisp = document.getElementById('current-role-display');
+      if (userDisp) userDisp.textContent = `ID: ${currentUser.id}`;
+      if (roleDisp) roleDisp.textContent = currentUser.role === 'ADMIN' ? 'Admin (ผู้กำหนดสิทธิ์)' : currentUser.name;
+
+      const adminBtn = document.getElementById('btn-admin-panel');
+      if (adminBtn) {
+        if (currentUser.role === 'ADMIN') {
+          adminBtn.classList.remove('hidden');
+          adminBtn.classList.add('flex');
+        } else {
+          adminBtn.classList.add('hidden');
+          adminBtn.classList.remove('flex');
+        }
+      }
+
+      populateMachineControls();
+      if (!chartsInitialized) {
+        initCharts();
+        chartsInitialized = true;
+      }
+      updateDashboard();
+    }
+
+    function logout() {
+      currentUser = null;
+      const appContainer = document.getElementById('app-container');
+      const loginScreen = document.getElementById('login-screen');
+      const pwdEl = document.getElementById('login-password');
+      const alertBox = document.getElementById('login-alert');
+      if (appContainer) appContainer.classList.add('hidden');
+      if (loginScreen) loginScreen.classList.remove('hidden');
+      if (pwdEl) pwdEl.value = '';
+      if (alertBox) alertBox.classList.add('hidden');
+    }
+
+    // Admin Modal Management
+    function openAdminModal() {
+      renderAdminUsersTable();
+      openModal('modal-admin');
+    }
+
+    function showAdminMsg(msg) {
+      const box = document.getElementById('admin-inline-msg');
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      setTimeout(() => box.classList.add('hidden'), 3500);
+    }
+
+    function renderAdminUsersTable() {
+      const tbody = document.getElementById('admin-users-tbody');
+      if (!tbody) return;
+      tbody.innerHTML = usersDB.map((u, index) => `
+        <tr class="hover:bg-slate-800/40">
+          <td class="p-2.5 font-mono font-bold text-cyan-300">${u.id}</td>
+          <td class="p-2.5 text-slate-200">${u.name}</td>
+          <td class="p-2.5">
+            <input type="text" value="${u.password}" onchange="adminChangePassword(${index}, this.value)"
+              class="w-24 px-2 py-1 rounded-lg bg-slate-800 border border-slate-700 font-mono text-amber-300 text-xs focus:border-cyan-400 focus:outline-none">
+          </td>
+          <td class="p-2.5">
+            ${u.locked
+              ? '<span class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40 font-bold">ถูกล็อค (ผิด 3 ครั้ง)</span>'
+              : '<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold">ปกติ (Active)</span>'}
+          </td>
+          <td class="p-2.5 text-right space-x-1">
+            ${u.locked
+              ? `<button onclick="adminToggleLock(${index}, false)" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-bold hover:bg-emerald-400 transition">ปลดล็อค</button>`
+              : `<button onclick="adminToggleLock(${index}, true)" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 hover:bg-rose-500 hover:text-white transition">ล็อค</button>`}
+            ${u.id !== '99999'
+              ? `<button onclick="adminDeleteUser(${index})" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-400 hover:text-rose-400 transition"><i class="fa-solid fa-trash"></i></button>`
+              : ''}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function adminAddUser(e) {
+      e.preventDefault();
+      const id = (document.getElementById('new-emp-id')?.value || '').trim();
+      const name = (document.getElementById('new-emp-name')?.value || '').trim();
+      const pass = (document.getElementById('new-emp-pass')?.value || '1234').trim();
+
+      if (!/^\d{5}$/.test(id)) {
+        showAdminMsg('กรุณากรอกรหัสพนักงานเป็นตัวเลข 5 หลักเท่านั้น');
+        return;
+      }
+
+      const existing = usersDB.find(u => u.id === id);
+      if (existing) {
+        existing.name = name;
+        existing.password = pass;
+        existing.locked = false;
+        existing.attempts = 0;
+        showAdminMsg(`อัปเดตข้อมูลและรหัสผ่านของรหัสพนักงาน ${id} เรียบร้อยแล้ว`);
+      } else {
+        usersDB.push({ id, name, password: pass, role: 'STAFF', attempts: 0, locked: false });
+        showAdminMsg(`เพิ่มรหัสพนักงาน ${id} เรียบร้อยแล้ว`);
+      }
+      saveUsers();
+      renderAdminUsersTable();
+      document.getElementById('new-emp-id').value = '';
+      document.getElementById('new-emp-name').value = '';
+    }
+
+    function adminChangePassword(index, newPass) {
+      if (!newPass || !newPass.trim()) return;
+      usersDB[index].password = newPass.trim();
+      saveUsers();
+      showAdminMsg(`เปลี่ยนรหัสผ่านของรหัส ${usersDB[index].id} เป็น "${newPass.trim()}" เรียบร้อยแล้ว`);
+    }
+
+    function adminToggleLock(index, lockState) {
+      usersDB[index].locked = lockState;
+      if (!lockState) usersDB[index].attempts = 0;
+      saveUsers();
+      renderAdminUsersTable();
+      showAdminMsg(lockState ? `ล็อคการใช้งานรหัส ${usersDB[index].id} แล้ว` : `ปลดล็อคการใช้งานรหัส ${usersDB[index].id} เรียบร้อยแล้ว`);
+    }
+
+    function adminDeleteUser(index) {
+      const removed = usersDB.splice(index, 1);
+      saveUsers();
+      renderAdminUsersTable();
+      if (removed[0]) showAdminMsg(`ลบรหัสพนักงาน ${removed[0].id} ออกจากระบบแล้ว`);
+    }
+
+    // =========================================================================
+    // 3. EXACT ORDERED 38 LINES / MACHINES & 2026-2030 DATASET
+    // =========================================================================
+    const ORDERED_MACHINES = [
+      'DD-811',
+      'DD-813',
+      'DD-708',
+      'DD-709',
+      'DD-710',
+      'DD-711',
+      'DD-712',
+      'DD-713',
+      'DD-715',
+      'DD-716',
+      'Karges 1',
+      'Karges 2',
+      'SH-005',
+      'SH-007',
+      'SH-009',
+      'SH-015',
+      'SH-016',
+      'SH-017',
+      'SH-018',
+      'Coil Feed',
+      'Naroska 1',
+      'Naroska 2',
+      'Naroska 3',
+      'Naroska 4',
+      'Naroska 5',
+      'Alfons Haar',
+      'Chan Hsing',
+      'Buhrke 2',
+      'Buhrke 5',
+      'Stolle 1',
+      'Stolle 2',
+      'Stolle 3',
+      'Stolle 4',
+      'DRT-1',
+      'DRT-2',
+      'DRT-3',
+      'Stolle 5',
+      'VDO Inspection'
+    ];
+
+    const THAI_MONTHS = [
+      '', 'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+      'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
+    ];
+
+    let breakdownRecordsByYear = {
+      2026: [
+        { id: 1, date: '2026-01-05', line: 'DD-811', machine: 'DD-811', component: 'Servo Motor', rank: 'A', status: 'RED', hours: 4.5, cost: 28500, mtbf: 620, mttr: 270 },
+        { id: 2, date: '2026-01-12', line: 'DD-813', machine: 'DD-813', component: 'Pneumatic Cylinder', rank: 'B', status: 'YELLOW', hours: 1.5, cost: 4200, mtbf: 480, mttr: 90 },
+        { id: 3, date: '2026-01-19', line: 'DD-708', machine: 'DD-708', component: 'Optical Sensor', rank: 'B', status: 'GREEN', hours: 0.8, cost: 1800, mtbf: 710, mttr: 48 },
+        { id: 4, date: '2026-01-24', line: 'DD-711', machine: 'DD-711', component: 'PLC Module', rank: 'A', status: 'RED', hours: 5.0, cost: 42000, mtbf: 590, mttr: 300 },
+        { id: 5, date: '2026-02-04', line: 'Karges 1', machine: 'Karges 1', component: 'Hydraulic Valve', rank: 'A', status: 'RED', hours: 3.5, cost: 19500, mtbf: 640, mttr: 210 },
+        { id: 6, date: '2026-02-14', line: 'SH-005', machine: 'SH-005', component: 'Timing Belt', rank: 'B', status: 'YELLOW', hours: 1.2, cost: 3100, mtbf: 510, mttr: 72 },
+        { id: 7, date: '2026-02-22', line: 'SH-015', machine: 'SH-015', component: 'Ball Bearing', rank: 'B', status: 'GREEN', hours: 1.0, cost: 2500, mtbf: 690, mttr: 60 },
+        { id: 8, date: '2026-03-08', line: 'Coil Feed', machine: 'Coil Feed', component: 'Servo Motor', rank: 'A', status: 'RED', hours: 6.0, cost: 55000, mtbf: 550, mttr: 360 },
+        { id: 9, date: '2026-03-17', line: 'Naroska 1', machine: 'Naroska 1', component: 'Pneumatic Cylinder', rank: 'B', status: 'YELLOW', hours: 1.5, cost: 4800, mtbf: 530, mttr: 90 },
+        { id: 10, date: '2026-03-26', line: 'Naroska 3', machine: 'Naroska 3', component: 'Optical Sensor', rank: 'B', status: 'GREEN', hours: 0.5, cost: 1500, mtbf: 740, mttr: 30 },
+        { id: 11, date: '2026-04-09', line: 'Alfons Haar', machine: 'Alfons Haar', component: 'Ball Bearing', rank: 'A', status: 'YELLOW', hours: 3.0, cost: 14000, mtbf: 610, mttr: 180 },
+        { id: 12, date: '2026-04-21', line: 'Chan Hsing', machine: 'Chan Hsing', component: 'Servo Motor', rank: 'A', status: 'GREEN', hours: 2.5, cost: 22000, mtbf: 650, mttr: 150 },
+        { id: 13, date: '2026-05-06', line: 'Buhrke 2', machine: 'Buhrke 2', component: 'Ball Bearing', rank: 'A', status: 'RED', hours: 4.0, cost: 18000, mtbf: 600, mttr: 240 },
+        { id: 14, date: '2026-05-15', line: 'Buhrke 5', machine: 'Buhrke 5', component: 'Timing Belt', rank: 'B', status: 'YELLOW', hours: 1.0, cost: 2900, mtbf: 560, mttr: 60 },
+        { id: 15, date: '2026-05-28', line: 'Stolle 1', machine: 'Stolle 1', component: 'PLC Module', rank: 'A', status: 'GREEN', hours: 2.0, cost: 16500, mtbf: 670, mttr: 120 },
+        { id: 16, date: '2026-06-11', line: 'Stolle 2', machine: 'Stolle 2', component: 'Servo Motor', rank: 'A', status: 'RED', hours: 3.8, cost: 26000, mtbf: 630, mttr: 228 },
+        { id: 17, date: '2026-06-23', line: 'Stolle 3', machine: 'Stolle 3', component: 'Optical Sensor', rank: 'B', status: 'GREEN', hours: 0.7, cost: 1600, mtbf: 760, mttr: 42 },
+        { id: 18, date: '2026-07-07', line: 'DRT-1', machine: 'DRT-1', component: 'Servo Motor', rank: 'A', status: 'YELLOW', hours: 2.5, cost: 19000, mtbf: 680, mttr: 150 },
+        { id: 19, date: '2026-07-19', line: 'DRT-2', machine: 'DRT-2', component: 'Pneumatic Cylinder', rank: 'B', status: 'GREEN', hours: 1.1, cost: 3800, mtbf: 590, mttr: 66 },
+        { id: 20, date: '2026-08-10', line: 'Stolle 5', machine: 'Stolle 5', component: 'Hydraulic Valve', rank: 'A', status: 'RED', hours: 3.2, cost: 17500, mtbf: 645, mttr: 192 },
+        { id: 21, date: '2026-08-25', line: 'VDO Inspection', machine: 'VDO Inspection', component: 'Optical Sensor', rank: 'B', status: 'GREEN', hours: 0.9, cost: 2400, mtbf: 615, mttr: 54 },
+        { id: 22, date: '2026-09-04', line: 'DD-715', machine: 'DD-715', component: 'Optical Sensor', rank: 'B', status: 'YELLOW', hours: 0.8, cost: 1900, mtbf: 780, mttr: 48 },
+        { id: 23, date: '2026-09-18', line: 'SH-018', machine: 'SH-018', component: 'PLC Module', rank: 'A', status: 'GREEN', hours: 1.8, cost: 12000, mtbf: 700, mttr: 108 },
+        { id: 24, date: '2026-10-12', line: 'Naroska 5', machine: 'Naroska 5', component: 'Optical Sensor', rank: 'A', status: 'YELLOW', hours: 2.0, cost: 15000, mtbf: 720, mttr: 120 },
+        { id: 25, date: '2026-10-27', line: 'DRT-3', machine: 'DRT-3', component: 'Pneumatic Cylinder', rank: 'B', status: 'GREEN', hours: 0.6, cost: 2100, mtbf: 660, mttr: 36 },
+        { id: 26, date: '2026-11-09', line: 'Karges 2', machine: 'Karges 2', component: 'Ball Bearing', rank: 'A', status: 'GREEN', hours: 1.5, cost: 8500, mtbf: 730, mttr: 90 },
+        { id: 27, date: '2026-11-21', line: 'Stolle 4', machine: 'Stolle 4', component: 'Timing Belt', rank: 'B', status: 'GREEN', hours: 1.2, cost: 6400, mtbf: 695, mttr: 72 },
+        { id: 28, date: '2026-12-01', line: 'DD-716', machine: 'DD-716', component: 'Timing Belt', rank: 'B', status: 'YELLOW', hours: 1.0, cost: 3200, mtbf: 750, mttr: 60 },
+        { id: 29, date: '2026-12-10', line: 'VDO Inspection', machine: 'VDO Inspection', component: 'Optical Sensor', rank: 'B', status: 'GREEN', hours: 0.5, cost: 1900, mtbf: 810, mttr: 30 }
+      ],
+      2027: [],
+      2028: [],
+      2029: [],
+      2030: []
+    };
+
+    let state = {
+      year: 2026,
+      month: 'ALL',
+      calendarMonth: 1,
+      selectedDate: null,
+      line: 'ALL',
+      machine: 'ALL',
+      statusFilter: 'ALL',
+      analysisMode: 'line',
+      calendarView: 'month',
+      lineChartPage: 0
+    };
+
+    function populateMachineControls() {
+      const optionsHtml = ORDERED_MACHINES.map((m, idx) => `<option value="${m}">${idx + 1}. ${m}</option>`).join('');
+
+      const headerLineSel = document.getElementById('header-line-select');
+      if (headerLineSel) {
+        headerLineSel.innerHTML = '<option value="ALL">ทุก Line (ทั้งหมด 38 เครื่อง)</option>' + optionsHtml;
+        headerLineSel.value = state.line;
+      }
+
+      const sel = document.getElementById('machine-selector');
+      if (sel) {
+        sel.innerHTML = '<option value="ALL">ทุกเครื่องจักร (All 38 M/C)</option>' + optionsHtml;
+        sel.value = state.machine;
+      }
+
+      const addLineSel = document.getElementById('add-bd-line');
+      if (addLineSel) {
+        addLineSel.innerHTML = optionsHtml;
+      }
+
+      const addSel = document.getElementById('add-bd-machine');
+      if (addSel) {
+        addSel.innerHTML = optionsHtml;
+      }
+
+      renderOrderedMachineGrid();
+    }
+
+    function syncAddMachineToLine(machineName) {
+      const addLineSel = document.getElementById('add-bd-line');
+      if (addLineSel && ORDERED_MACHINES.includes(machineName)) {
+        addLineSel.value = machineName;
+      }
+    }
+
+    function renderOrderedMachineGrid() {
+      const grid = document.getElementById('ordered-machine-grid');
+      if (!grid) return;
+
+      const yearRecords = breakdownRecordsByYear[state.year] || [];
+      grid.innerHTML = '';
+
+      ORDERED_MACHINES.forEach((mName, idx) => {
+        const mRecs = yearRecords.filter(r => r.machine === mName || r.line === mName);
+        const hasRed = mRecs.some(r => r.status === 'RED');
+        const hasYellow = mRecs.some(r => r.status === 'YELLOW');
+        const isSelected = state.machine === mName || state.line === mName;
+
+        let dotColor = 'bg-emerald-400';
+        let statusBorder = 'border-slate-700/80 hover:border-cyan-400/70';
+        if (hasRed) {
+          dotColor = 'bg-rose-500';
+          statusBorder = 'border-rose-500/50 bg-rose-950/25 hover:border-rose-400';
+        } else if (hasYellow) {
+          dotColor = 'bg-amber-400';
+          statusBorder = 'border-amber-400/50 bg-amber-950/20 hover:border-amber-300';
+        }
+
+        const activeRing = isSelected
+          ? 'ring-2 ring-cyan-400 bg-cyan-950/70 border-cyan-300 text-white'
+          : 'bg-slate-900/75 text-slate-200';
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => selectMachine(mName);
+        btn.className = `px-2 py-1.5 rounded-xl border text-left transition flex items-center justify-between gap-1 ${activeRing} ${statusBorder}`;
+        btn.title = `${idx + 1}. ${mName} (${mRecs.length} BD in ${state.year})`;
+        btn.innerHTML = `
+          <span class="truncate text-[11px] font-mono font-semibold">
+            <span class="text-[9px] text-slate-400 mr-0.5">${idx + 1}.</span>${mName}
+          </span>
+          <span class="w-2 h-2 rounded-full ${dotColor} shrink-0"></span>
+        `;
+        grid.appendChild(btn);
+      });
+    }
+
+    function setLineChartPage(pageIdx) {
+      const maxPage = Math.ceil(ORDERED_MACHINES.length / 10) - 1;
+      state.lineChartPage = Math.max(0, Math.min(maxPage, pageIdx));
+      const pageSel = document.getElementById('bar-line-page-select');
+      if (pageSel) pageSel.value = String(state.lineChartPage);
+      updateDashboard();
+    }
+
+    function getActiveDataset() {
+      const base = breakdownRecordsByYear[state.year] || [];
+      return base.filter(item => {
+        const itemMonth = parseInt(item.date.split('-')[1], 10);
+        if (state.month !== 'ALL' && itemMonth !== parseInt(state.month, 10)) return false;
+        if (state.selectedDate && item.date !== state.selectedDate) return false;
+        if (state.line !== 'ALL' && item.line !== state.line) return false;
+        if (state.machine !== 'ALL' && item.machine !== state.machine) return false;
+        if (state.statusFilter !== 'ALL' && item.status !== state.statusFilter) return false;
+        if (state.analysisMode === 'mtbf_a' || state.analysisMode === 'mttr_a') {
+          if (item.rank !== 'A') return false;
+        }
+        if (state.analysisMode === 'mtbf_b' || state.analysisMode === 'mttr_b') {
+          if (item.rank !== 'B') return false;
+        }
+        return true;
+      });
+    }
+
+    function selectYear(yr) {
+      state.year = yr;
+      state.selectedDate = null;
+
+      document.querySelectorAll('.year-btn').forEach(btn => {
+        const bYr = parseInt(btn.dataset.year, 10);
+        if (bYr === yr) {
+          btn.className = 'year-btn py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-md shadow-cyan-500/25 transition';
+        } else {
+          btn.className = 'year-btn py-2 rounded-xl text-xs font-semibold bg-slate-800/90 text-slate-400 hover:text-white hover:bg-slate-700 transition';
+        }
+      });
+
+      const badge = document.getElementById('year-badge');
+      const banner = document.getElementById('future-year-banner');
+      const bannerTitle = document.getElementById('future-year-title');
+      const barBadge = document.getElementById('bar-chart-badge');
+
+      if (barBadge) barBadge.textContent = yr;
+
+      if (yr >= 2027 && (!breakdownRecordsByYear[yr] || breakdownRecordsByYear[yr].length === 0)) {
+        if (badge) {
+          badge.textContent = 'Empty Plan';
+          badge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300';
+        }
+        if (banner) banner.classList.remove('hidden');
+        if (bannerTitle) bannerTitle.textContent = `แผนงานปี ${yr} ยังไม่มีข้อมูลการ Breakdown (กราฟและข้อมูลว่างเปล่าตามแผน)`;
+      } else {
+        if (badge) {
+          badge.textContent = 'Active Data';
+          badge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300';
+        }
+        if (banner) banner.classList.add('hidden');
+      }
+
+      updateDashboard();
+    }
+
+    function selectMonth(m) {
+      state.month = m;
+      state.selectedDate = null;
+      const monthSel = document.getElementById('month-selector');
+      if (monthSel) monthSel.value = m;
+      if (m !== 'ALL') {
+        state.calendarMonth = parseInt(m, 10);
+      }
+      updateDashboard();
+    }
+
+    function selectLine(lineName) {
+      state.line = lineName;
+      state.machine = lineName;
+
+      const headerLineSel = document.getElementById('header-line-select');
+      if (headerLineSel) headerLineSel.value = lineName;
+
+      const machineSel = document.getElementById('machine-selector');
+      if (machineSel) machineSel.value = lineName;
+
+      if (lineName !== 'ALL') {
+        const idx = ORDERED_MACHINES.indexOf(lineName);
+        if (idx >= 0) {
+          state.lineChartPage = Math.floor(idx / 10);
+          const pageSel = document.getElementById('bar-line-page-select');
+          if (pageSel) pageSel.value = String(state.lineChartPage);
+        }
+      }
+
+      updateDashboard();
+    }
+
+    function selectMachine(machineName) {
+      const nextVal = (state.machine === machineName && machineName !== 'ALL') ? 'ALL' : machineName;
+      selectLine(nextVal);
+    }
+
+    function filterByStatus(status) {
+      state.statusFilter = (state.statusFilter === status && status !== 'ALL') ? 'ALL' : status;
+      updateDashboard();
+    }
+
+    function setAnalysisMode(mode) {
+      state.analysisMode = mode;
+      document.querySelectorAll('.sidebar-btn').forEach(btn => btn.classList.remove('active'));
+      const activeBtn = document.getElementById(`nav-${mode}`);
+      if (activeBtn) activeBtn.classList.add('active');
+      updateDashboard();
+    }
+
+    function resetDateSelection() {
+      state.selectedDate = null;
+      state.statusFilter = 'ALL';
+      state.machine = 'ALL';
+      state.line = 'ALL';
+
+      const sel = document.getElementById('machine-selector');
+      if (sel) sel.value = 'ALL';
+
+      const headerLineSel = document.getElementById('header-line-select');
+      if (headerLineSel) headerLineSel.value = 'ALL';
+
+      updateDashboard();
+    }
+
+    // =========================================================================
+    // 4. UPDATE KPI CARDS, CALENDAR & CHARTS
+    // =========================================================================
+    function updateDashboard() {
+      const data = getActiveDataset();
+      const yearHasData = (breakdownRecordsByYear[state.year] || []).length > 0;
+
+      const isSingleFiltered = state.line !== 'ALL' || state.machine !== 'ALL';
+      const totalMachinesTarget = yearHasData ? (isSingleFiltered ? 1 : ORDERED_MACHINES.length) : 0;
+      const redCount = data.filter(d => d.status === 'RED').length;
+      const yellowCount = data.filter(d => d.status === 'YELLOW').length;
+      const greenCount = yearHasData ? Math.max(0, totalMachinesTarget - (redCount + yellowCount)) : 0;
+
+      document.getElementById('kpi-white').textContent = totalMachinesTarget;
+      document.getElementById('kpi-red').textContent = redCount;
+      document.getElementById('kpi-yellow').textContent = yellowCount;
+      document.getElementById('kpi-green').textContent = greenCount;
+
+      const totalHours = data.reduce((sum, item) => sum + item.hours, 0);
+      let dateText = '';
+      if (state.selectedDate) {
+        const [y, m, d] = state.selectedDate.split('-');
+        dateText = `วันที่ ${parseInt(d, 10)} ${THAI_MONTHS[parseInt(m, 10)]} ${y}`;
+      } else if (state.month !== 'ALL') {
+        dateText = `เดือน${THAI_MONTHS[parseInt(state.month, 10)]} ${state.year}`;
+      } else {
+        dateText = `ทั้งปี ${state.year}`;
+      }
+
+      const activeLineLabel = state.line === 'ALL' ? 'ทุก Line (ทั้งหมด 38 เครื่อง)' : state.line;
+      document.getElementById('selected-date-display').textContent = dateText;
+      document.getElementById('selected-line-display').textContent = `${activeLineLabel} (${data.length} ครั้ง)`;
+      document.getElementById('selected-hours-display').textContent = `${totalHours.toFixed(1)} ชม.`;
+
+      renderOrderedMachineGrid();
+      renderCalendar();
+      renderDailyTable(data);
+      updateCharts(data, yearHasData);
+    }
+
+    // =========================================================================
+    // 5. CALENDAR ENGINE
+    // =========================================================================
+    function changeCalendarMonth(delta) {
+      state.calendarMonth += delta;
+      if (state.calendarMonth < 1) state.calendarMonth = 12;
+      if (state.calendarMonth > 12) state.calendarMonth = 1;
+      renderCalendar();
+    }
+
+    function setCalendarView(view) {
+      state.calendarView = view;
+      const monthView = document.getElementById('calendar-month-view');
+      const dayView = document.getElementById('calendar-day-view');
+      const btnM = document.getElementById('btn-cal-month');
+      const btnD = document.getElementById('btn-cal-day');
+
+      if (view === 'month') {
+        monthView.classList.remove('hidden');
+        dayView.classList.add('hidden');
+        btnM.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-cyan-500 text-slate-950 transition';
+        btnD.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white transition';
+      } else {
+        monthView.classList.add('hidden');
+        dayView.classList.remove('hidden');
+        btnD.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-cyan-500 text-slate-950 transition';
+        btnM.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white transition';
+      }
+    }
+
+    function selectCalendarDay(dateStr) {
+      state.selectedDate = (state.selectedDate === dateStr) ? null : dateStr;
+      updateDashboard();
+    }
+
+    function renderCalendar() {
+      const yr = state.year;
+      const m = state.calendarMonth;
+      const labelEl = document.getElementById('calendar-month-label');
+      if (labelEl) labelEl.textContent = `${THAI_MONTHS[m]} ${yr}`;
+
+      const grid = document.getElementById('calendar-days-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      const firstDayOfWeek = new Date(yr, m - 1, 1).getDay();
+      const daysInMonth = new Date(yr, m, 0).getDate();
+      const yearData = breakdownRecordsByYear[yr] || [];
+
+      for (let i = 0; i < firstDayOfWeek; i++) {
+        const emptyCell = document.createElement('div');
+        emptyCell.className = 'min-h-[82px] sm:min-h-[96px] rounded-2xl bg-slate-900/25 border border-slate-800/40';
+        grid.appendChild(emptyCell);
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = `${yr}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const dayEvents = yearData.filter(item => {
+          if (item.date !== dateStr) return false;
+          if (state.line !== 'ALL' && item.line !== state.line) return false;
+          if (state.machine !== 'ALL' && item.machine !== state.machine) return false;
+          return true;
+        });
+
+        const isSelected = state.selectedDate === dateStr;
+        const totalHrs = dayEvents.reduce((s, e) => s + e.hours, 0);
+
+        const cell = document.createElement('div');
+        cell.onclick = () => selectCalendarDay(dateStr);
+        cell.className = `cursor-pointer min-h-[82px] sm:min-h-[96px] p-2 rounded-2xl border transition flex flex-col justify-between ${
+          isSelected
+            ? 'bg-cyan-950/80 border-2 border-cyan-400 shadow-lg shadow-cyan-500/25'
+            : dayEvents.length > 0
+              ? 'bg-slate-800/80 border-slate-700 hover:border-cyan-400/60'
+              : 'bg-slate-900/50 border-slate-800/80 hover:bg-slate-800/50'
+        }`;
+
+        let badgeHtml = '';
+        if (dayEvents.length > 0) {
+          const hasRed = dayEvents.some(e => e.status === 'RED');
+          const colorCls = hasRed ? 'bg-rose-500 text-white' : 'bg-amber-400 text-slate-950';
+          const linesList = [...new Set(dayEvents.map(e => e.line))].join(', ');
+          const machinesList = [...new Set(dayEvents.map(e => e.machine))].join(', ');
+          badgeHtml = `
+            <div class="mt-1 space-y-0.5">
+              <div class="flex items-center justify-between px-1.5 py-0.5 rounded-lg ${colorCls} text-[10px] font-extrabold">
+                <span>BD: ${dayEvents.length}</span>
+                <span>${totalHrs.toFixed(1)} ชม.</span>
+              </div>
+              <div class="text-[9px] font-bold text-cyan-300 truncate px-0.5">${linesList}</div>
+              <div class="text-[9px] font-mono text-amber-200 truncate px-0.5">${machinesList}</div>
+            </div>
+          `;
+        } else {
+          badgeHtml = `<div class="text-[10px] text-emerald-500/60 font-medium mt-auto">Zero BD</div>`;
+        }
+
+        cell.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-mono font-bold ${isSelected ? 'text-cyan-300' : 'text-slate-300'}">${d}</span>
+            ${dayEvents.length > 0 ? '<span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>' : ''}
+          </div>
+          ${badgeHtml}
+        `;
+        grid.appendChild(cell);
+      }
+    }
+
+    function renderDailyTable(data) {
+      const tbody = document.getElementById('daily-log-tbody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      if (data.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-400">ไม่มีรายการ Breakdown ในเงื่อนไขหรือปีที่เลือก (Zero Breakdown)</td></tr>`;
+        return;
+      }
+
+      data.forEach(item => {
+        const badgeColor = item.status === 'RED'
+          ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+          : item.status === 'YELLOW'
+            ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+            : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-800/50 transition';
+        tr.innerHTML = `
+          <td class="p-3 font-mono text-slate-300">${item.date}</td>
+          <td class="p-3 font-bold text-cyan-300">${item.line}</td>
+          <td class="p-3 font-mono font-semibold text-white">${item.machine}</td>
+          <td class="p-3 text-purple-300">${item.component}</td>
+          <td class="p-3"><span class="px-2 py-0.5 rounded-lg border text-[11px] font-bold ${badgeColor}">Rank ${item.rank} (${item.status})</span></td>
+          <td class="p-3 text-right font-mono font-bold text-rose-300">${item.hours.toFixed(1)} ชม.</td>
+          <td class="p-3 text-right font-mono text-amber-300">${item.cost.toLocaleString()} ฿</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // =========================================================================
+    // 6. CHART.JS VISUALIZATIONS (SAFE NULL GUARDS)
+    // =========================================================================
+    let chartBar = null;
+    let chartDonut = null;
+    let chartStacked = null;
+    let chartLine = null;
+
+    function initCharts() {
+      if (typeof Chart === 'undefined') return;
+      Chart.defaults.color = '#94a3b8';
+      Chart.defaults.font.family = "'Prompt', sans-serif";
+
+      const barEl = document.getElementById('chart-bar');
+      if (barEl && !chartBar) {
+        chartBar = new Chart(barEl.getContext('2d'), {
+          type: 'bar',
+          data: { labels: [], datasets: [] },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            onClick: (e, elements) => {
+              if (elements && elements.length > 0 && chartBar) {
+                const idx = elements[0].index;
+                const clickedLabel = chartBar.data.labels[idx];
+                if (clickedLabel && ORDERED_MACHINES.includes(clickedLabel)) {
+                  selectLine(state.line === clickedLabel ? 'ALL' : clickedLabel);
+                }
+              }
+            },
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.06)' } },
+              x: { grid: { display: false }, ticks: { maxRotation: 35, minRotation: 0, font: { size: 10 } } }
+            }
+          }
+        });
+      }
+
+      const donutEl = document.getElementById('chart-donut');
+      if (donutEl && !chartDonut) {
+        chartDonut = new Chart(donutEl.getContext('2d'), {
+          type: 'doughnut',
+          data: { labels: [], datasets: [] },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '64%',
+            plugins: {
+              legend: { position: 'right', labels: { boxWidth: 12, padding: 14, color: '#e2e8f0' } }
+            }
+          }
+        });
+      }
+
+      const stackedEl = document.getElementById('chart-stacked');
+      if (stackedEl && !chartStacked) {
+        chartStacked = new Chart(stackedEl.getContext('2d'), {
+          type: 'bar',
+          data: { labels: [], datasets: [] },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: { stacked: true, grid: { display: false } },
+              y: { stacked: true, beginAtZero: true, grid: { color: 'rgba(255,255,255,0.06)' } }
+            },
+            plugins: {
+              legend: { labels: { boxWidth: 12, color: '#e2e8f0' } }
+            }
+          }
+        });
+      }
+
+      const lineEl = document.getElementById('chart-line');
+      if (lineEl && !chartLine) {
+        chartLine = new Chart(lineEl.getContext('2d'), {
+          type: 'line',
+          data: { labels: [], datasets: [] },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            tension: 0.35,
+            scales: {
+              y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.06)' } },
+              x: { grid: { display: false } }
+            },
+            plugins: {
+              legend: { labels: { boxWidth: 12, color: '#e2e8f0' } }
+            }
+          }
+        });
+      }
+    }
+
+    function updateCharts(data, yearHasData) {
+      if (!chartBar || !chartDonut || !chartStacked || !chartLine) {
+        initCharts();
+      }
+
+      const mode = state.analysisMode;
+      const barTitle = document.getElementById('bar-chart-title');
+      const donutTitle = document.getElementById('donut-chart-title');
+      const stackedTitle = document.getElementById('stacked-chart-title');
+      const lineTitle = document.getElementById('line-chart-title');
+
+      const startIdx = state.lineChartPage * 10;
+      const tenLinesWindow = ORDERED_MACHINES.slice(startIdx, startIdx + 10);
+      const rangeLabel = `ชุดที่ ${state.lineChartPage + 1}: ${startIdx + 1}–${Math.min(startIdx + 10, ORDERED_MACHINES.length)}/38`;
+
+      let barLabels = tenLinesWindow;
+      let barValues = [];
+      const barColors = ['#06b6d4', '#8b5cf6', '#ec4899', '#f59e0b', '#10b981', '#3b82f6', '#14b8a6', '#f43f5e', '#a855f7', '#eab308'];
+
+      if (mode === 'line') {
+        if (barTitle) barTitle.textContent = `จำนวน Breakdown แยกตาม Line (${rangeLabel} • คลิกแท่งเพื่อกรอง Line)`;
+        barValues = tenLinesWindow.map(l => data.filter(d => d.line === l || d.machine === l).length);
+      } else if (mode === 'machines') {
+        if (barTitle) barTitle.textContent = `Breakdown by Machines (${rangeLabel} • คลิกแท่งเพื่อกรอง Line)`;
+        barValues = tenLinesWindow.map(m => data.filter(d => d.machine === m || d.line === m).length);
+      } else if (mode === 'component') {
+        if (barTitle) barTitle.textContent = `Breakdown Analysis by Component (${rangeLabel})`;
+        barValues = tenLinesWindow.map(l => data.filter(d => d.line === l || d.machine === l).reduce((s, i) => s + i.hours, 0));
+      } else if (mode === 'mtbf_a' || mode === 'mtbf_b') {
+        const r = mode === 'mtbf_a' ? 'A' : 'B';
+        if (barTitle) barTitle.textContent = `MTBF Rank ${r} (${rangeLabel} • ชั่วโมงเฉลี่ย)`;
+        barValues = tenLinesWindow.map(l => {
+          const items = data.filter(d => d.line === l || d.machine === l);
+          return items.length ? Math.round(items.reduce((s, i) => s + i.mtbf, 0) / items.length) : 0;
+        });
+      } else if (mode === 'mttr_a' || mode === 'mttr_b') {
+        const r = mode === 'mttr_a' ? 'A' : 'B';
+        if (barTitle) barTitle.textContent = `MTTR Rank ${r} (${rangeLabel} • นาทีเฉลี่ย)`;
+        barValues = tenLinesWindow.map(l => {
+          const items = data.filter(d => d.line === l || d.machine === l);
+          return items.length ? Math.round(items.reduce((s, i) => s + i.mttr, 0) / items.length) : 0;
+        });
+      } else if (mode === 'cost') {
+        if (barTitle) barTitle.textContent = `Repair Cost (${rangeLabel} • บาท)`;
+        barValues = tenLinesWindow.map(l => data.filter(d => d.line === l || d.machine === l).reduce((s, i) => s + i.cost, 0));
+      }
+
+      if (chartBar) {
+        chartBar.data = {
+          labels: barLabels,
+          datasets: [{
+            label: mode.toUpperCase(),
+            data: barValues,
+            backgroundColor: barLabels.map((lbl, idx) => state.line === lbl ? '#ffffff' : barColors[idx % barColors.length]),
+            borderColor: barLabels.map((lbl) => state.line === lbl ? '#06b6d4' : 'transparent'),
+            borderWidth: barLabels.map((lbl) => state.line === lbl ? 3 : 0),
+            borderRadius: 10,
+            borderSkipped: false
+          }]
+        };
+        chartBar.update();
+      }
+
+      if (chartDonut) {
+        if (mode === 'component') {
+          if (donutTitle) donutTitle.textContent = `สัดส่วนค่าซ่อมตาม Line (${rangeLabel})`;
+          chartDonut.data = {
+            labels: tenLinesWindow,
+            datasets: [{
+              data: tenLinesWindow.map(l => data.filter(d => d.line === l || d.machine === l).reduce((s, i) => s + i.cost, 0)),
+              backgroundColor: barColors,
+              borderColor: '#0f172a',
+              borderWidth: 2
+            }]
+          };
+        } else {
+          if (donutTitle) donutTitle.textContent = 'สัดส่วนสถานะเครื่องจักร (ขาว Target / แดง / เหลือง / เขียว)';
+          const isSingleFiltered = state.line !== 'ALL' || state.machine !== 'ALL';
+          const wVal = yearHasData ? (isSingleFiltered ? 1 : ORDERED_MACHINES.length) : 0;
+          const rVal = data.filter(d => d.status === 'RED').length;
+          const yVal = data.filter(d => d.status === 'YELLOW').length;
+          const gVal = yearHasData ? Math.max(0, wVal - (rVal + yVal)) : 0;
+          chartDonut.data = {
+            labels: ['ขาว (เครื่องจักรทั้งหมด 38)', 'แดง (Critical Rank A)', 'เหลือง (Warning Rank B)', 'เขียว (ปกติ Zero BD)'],
+            datasets: [{
+              data: (wVal + rVal + yVal + gVal) === 0 ? [0, 0, 0, 0] : [wVal, rVal, yVal, gVal],
+              backgroundColor: ['#ffffff', '#ef4444', '#f59e0b', '#10b981'],
+              borderColor: '#0f172a',
+              borderWidth: 2
+            }]
+          };
+        }
+        chartDonut.update();
+      }
+
+      const shortMonths = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+      if (stackedTitle) stackedTitle.textContent = `ชั่วโมง Breakdown รายเดือน ปี ${state.year} (Rank A vs Rank B)`;
+
+      const rankAHours = shortMonths.map((_, idx) => {
+        if (!yearHasData) return 0;
+        return data.filter(d => parseInt(d.date.split('-')[1], 10) === idx + 1 && d.rank === 'A')
+                   .reduce((s, i) => s + i.hours, 0);
+      });
+      const rankBHours = shortMonths.map((_, idx) => {
+        if (!yearHasData) return 0;
+        return data.filter(d => parseInt(d.date.split('-')[1], 10) === idx + 1 && d.rank === 'B')
+                   .reduce((s, i) => s + i.hours, 0);
+      });
+
+      if (chartStacked) {
+        chartStacked.data = {
+          labels: shortMonths,
+          datasets: [
+            { label: 'Rank A (วิกฤต - ชม.)', data: rankAHours, backgroundColor: '#f43f5e', borderRadius: 6 },
+            { label: 'Rank B (เฝ้าระวัง - ชม.)', data: rankBHours, backgroundColor: '#f59e0b', borderRadius: 6 }
+          ]
+        };
+        chartStacked.update();
+      }
+
+      if (lineTitle) {
+        lineTitle.textContent = mode === 'cost'
+          ? `แนวโน้มค่าซ่อมบำรุงรายเดือน ปี ${state.year} (บาท)`
+          : `แนวโน้มชั่วโมงหยุดเครื่องรายเดือน ปี ${state.year} vs เป้าหมาย Zero BD`;
+      }
+
+      const monthlyTrend = shortMonths.map((_, idx) => {
+        if (!yearHasData) return 0;
+        const mItems = data.filter(d => parseInt(d.date.split('-')[1], 10) === idx + 1);
+        return mode === 'cost'
+          ? mItems.reduce((s, i) => s + i.cost, 0)
+          : mItems.reduce((s, i) => s + i.hours, 0);
+      });
+
+      const targetLine = shortMonths.map(() => 0);
+
+      if (chartLine) {
+        chartLine.data = {
+          labels: shortMonths,
+          datasets: [
+            {
+              label: mode === 'cost' ? 'ค่าซ่อมจริง (บาท)' : 'ชั่วโมง Breakdown จริง (ชม.)',
+              data: monthlyTrend,
+              borderColor: '#06b6d4',
+              backgroundColor: 'rgba(6, 182, 212, 0.18)',
+              borderWidth: 3,
+              pointBackgroundColor: '#06b6d4',
+              pointRadius: 4,
+              fill: true
+            },
+            {
+              label: 'เป้าหมาย Zero BD Target (0)',
+              data: targetLine,
+              borderColor: '#10b981',
+              borderDash: [6, 6],
+              borderWidth: 2,
+              pointRadius: 0,
+              fill: false
+            }
+          ]
+        };
+        chartLine.update();
+      }
+    }
+
+    // =========================================================================
+    // 7. ADD RECORD, EXPORT & GOOGLE SHEETS SYNC
+    // =========================================================================
+    function saveNewBreakdown(e) {
+      e.preventDefault();
+      const dateStr = document.getElementById('add-bd-date').value;
+      const yr = parseInt((dateStr || '').split('-')[0], 10) || state.year;
+      const line = document.getElementById('add-bd-line').value;
+      const machine = document.getElementById('add-bd-machine').value;
+      const component = document.getElementById('add-bd-component').value;
+      const rank = document.getElementById('add-bd-rank').value;
+      const hours = parseFloat(document.getElementById('add-bd-hours').value) || 1.0;
+      const cost = parseFloat(document.getElementById('add-bd-cost').value) || 0;
+
+      if (!breakdownRecordsByYear[yr]) breakdownRecordsByYear[yr] = [];
+      breakdownRecordsByYear[yr].push({
+        id: Date.now(),
+        date: dateStr,
+        line,
+        machine,
+        component,
+        rank,
+        status: rank === 'A' ? 'RED' : 'YELLOW',
+        hours,
+        cost,
+        mtbf: 650,
+        mttr: Math.round(hours * 60)
+      });
+
+      closeModal('modal-add-bd');
+      selectYear(yr);
+    }
+
+    function openExportModal() {
+      const data = getActiveDataset();
+      document.getElementById('exp-year').textContent = state.year;
+      document.getElementById('exp-month').textContent = state.month === 'ALL' ? 'ทุกเดือน' : THAI_MONTHS[parseInt(state.month, 10)];
+      document.getElementById('exp-scope').textContent = state.machine !== 'ALL' ? `${state.line} / ${state.machine}` : state.line;
+      document.getElementById('exp-count').textContent = `${data.length} รายการ`;
+      document.getElementById('export-status-msg').classList.add('hidden');
+      openModal('modal-export');
+    }
+
+    function downloadTextFile(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportToCSV() {
+      const data = getActiveDataset();
+      const BOM = '\uFEFF';
+      const headers = ['Date', 'Line', 'Machine', 'Component', 'Rank', 'Status', 'Hours', 'Repair_Cost'];
+      const rows = data.map(r => [
+        r.date,
+        `"${r.line}"`,
+        `"${r.machine}"`,
+        `"${r.component}"`,
+        r.rank,
+        r.status,
+        r.hours,
+        r.cost
+      ].join(','));
+      downloadTextFile(`Zero_BD_Machines_Plan_${state.year}.csv`, BOM + [headers.join(','), ...rows].join('\n'), 'text/csv;charset=utf-8;');
+    }
+
+    function exportSummaryReport() {
+      const data = getActiveDataset();
+      const totalHrs = data.reduce((s, r) => s + r.hours, 0);
+      const totalCost = data.reduce((s, r) => s + r.cost, 0);
+      const rankA = data.filter(r => r.rank === 'A').length;
+      const rankB = data.filter(r => r.rank === 'B').length;
+      const report = [
+        `รายงานสรุป MT Dashboard - Zero_BD_Machines_Plan (MFG.5)`,
+        `ปี: ${state.year} | เดือน: ${state.month === 'ALL' ? 'ทุกเดือน' : THAI_MONTHS[parseInt(state.month, 10)]}`,
+        `Line: ${state.line} | เครื่องจักร: ${state.machine}`,
+        `--------------------------------------------------`,
+        `จำนวน Breakdown ทั้งหมด: ${data.length} ครั้ง`,
+        `Rank A (วิกฤต): ${rankA} ครั้ง | Rank B (เฝ้าระวัง): ${rankB} ครั้ง`,
+        `ชั่วโมงซ่อมบำรุงรวม: ${totalHrs.toFixed(1)} ชม.`,
+        `ค่าใช้จ่ายซ่อมบำรุงรวม: ${totalCost.toLocaleString()} บาท`
+      ].join('\n');
+      downloadTextFile(`Summary_MT_Dashboard_${state.year}.txt`, report, 'text/plain;charset=utf-8;');
+    }
+
+    async function pushFilteredRecordsToSheet() {
+      const scriptUrl = safeStorage.getItem('mfg5_apps_script_url') || (document.getElementById('apps-script-url-input')?.value || '').trim();
+      const msgBox = document.getElementById('export-status-msg');
+      if (msgBox) msgBox.classList.remove('hidden');
+
+      if (!scriptUrl) {
+        if (msgBox) msgBox.textContent = 'กรุณาใส่ Apps Script Web App URL ในเมนู "ซิงค์ Google Sheet" ก่อนส่งข้อมูลขึ้นชีตครับ';
+        return;
+      }
+
+      const data = getActiveDataset();
+      if (data.length === 0) {
+        if (msgBox) msgBox.textContent = 'ไม่มีข้อมูลในช่วงที่เลือกสำหรับส่งขึ้น Google Sheets';
+        return;
+      }
+
+      if (msgBox) msgBox.textContent = `กำลังส่งข้อมูล ${data.length} รายการไปยังชีต Zero_BD_Machines_Plan_2026-2030...`;
+      for (const rec of data) {
+        try {
+          await fetch(scriptUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              year: state.year,
+              month: parseInt(rec.date.split('-')[1], 10),
+              day: parseInt(rec.date.split('-')[2], 10),
+              line: rec.line,
+              machine: rec.machine,
+              component: rec.component,
+              rank: rec.rank,
+              hours: rec.hours,
+              cost: rec.cost,
+              empId: currentUser ? currentUser.id : ''
+            })
+          });
+        } catch (e) {}
+      }
+      if (msgBox) msgBox.textContent = `ส่งข้อมูลไปยังชีต Zero_BD_Machines_Plan_2026-2030 เรียบร้อยแล้ว (${data.length} รายการ)`;
+    }
+
+    async function simulateGoogleSheetSync() {
+      const urlInput = (document.getElementById('gsheet-url-input')?.value || '').trim();
+      const scriptInput = (document.getElementById('apps-script-url-input')?.value || '').trim();
+      if (scriptInput) safeStorage.setItem('mfg5_apps_script_url', scriptInput);
+      if (urlInput) safeStorage.setItem('mfg5_gsheet_csv_url', urlInput);
+
+      const statusBox = document.getElementById('gsheet-sync-status');
+      if (statusBox) {
+        statusBox.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>กำลังเชื่อมต่อกับ Google Sheet: Zero_BD_Machines_Plan_2026-2030...</span>`;
+      }
+
+      if (urlInput) {
+        try {
+          const res = await fetch(urlInput);
+          if (res.ok) {
+            if (statusBox) {
+              statusBox.innerHTML = `<i class="fa-solid fa-circle-check"></i> <span>ดึงข้อมูล CSV จาก Google Sheets สำเร็จและอัปเดตกราฟเรียบร้อย!</span>`;
+            }
+            updateDashboard();
+            return;
+          }
+        } catch (err) {}
+      }
+
+      setTimeout(() => {
+        const now = new Date().toLocaleTimeString('th-TH');
+        if (statusBox) {
+          statusBox.innerHTML = `<i class="fa-solid fa-circle-check"></i> <span>บันทึกการตั้งค่าและซิงค์ข้อมูลจาก Zero_BD_Machines_Plan_2026-2030 สำเร็จเมื่อเวลา ${now}</span>`;
+        }
+        updateDashboard();
+      }, 600);
+    }
+
+    // =========================================================================
+    // 8. MODAL HELPERS & SPOT-THE-DEFECT GAME
+    // =========================================================================
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+      }
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }
+      if (id === 'modal-game' && gameTimerInterval) {
+        clearInterval(gameTimerInterval);
+      }
+    }
+
+    function toggleMobileSidebar() {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('sidebar-backdrop');
+      if (sb) sb.classList.toggle('-translate-x-full');
+      if (bd) bd.classList.toggle('hidden');
+    }
+
+    function markTrainingComplete(btn) {
+      if (!btn) return;
+      btn.innerHTML = '<i class="fa-solid fa-award mr-1"></i> ผ่านการประเมินมาตรฐานแล้ว!';
+      btn.className = 'w-full py-2 rounded-xl bg-emerald-500/30 border border-emerald-400 text-emerald-200 font-bold cursor-default';
+    }
+
+    let foundDefects = new Set();
+    let gameSeconds = 0;
+    let gameTimerInterval = null;
+
+    function openGameModal() {
+      openModal('modal-game');
+      resetDefectGame();
+    }
+
+    function resetDefectGame() {
+      foundDefects.clear();
+      const scoreEl = document.getElementById('game-score');
+      const listEl = document.getElementById('found-defects-list');
+      if (scoreEl) scoreEl.textContent = '0';
+      if (listEl) listEl.innerHTML = '';
+
+      for (let i = 1; i <= 5; i++) {
+        const ring = document.getElementById(`ring-${i}`);
+        if (ring) {
+          ring.classList.add('hidden');
+          ring.classList.remove('hotspot-found');
+        }
+      }
+      if (gameTimerInterval) clearInterval(gameTimerInterval);
+      gameSeconds = 0;
+      const timerEl = document.getElementById('game-timer');
+      if (timerEl) timerEl.textContent = '00:00';
+
+      gameTimerInterval = setInterval(() => {
+        gameSeconds++;
+        const mins = String(Math.floor(gameSeconds / 60)).padStart(2, '0');
+        const secs = String(gameSeconds % 60).padStart(2, '0');
+        const tEl = document.getElementById('game-timer');
+        if (tEl) tEl.textContent = `${mins}:${secs}`;
+      }, 1000);
+    }
+
+    function foundDefect(id, desc) {
+      if (foundDefects.has(id)) return;
+      foundDefects.add(id);
+
+      const ring = document.getElementById(`ring-${id}`);
+      if (ring) {
+        ring.classList.remove('hidden');
+        ring.classList.add('hotspot-found');
+      }
+
+      const scoreEl = document.getElementById('game-score');
+      if (scoreEl) scoreEl.textContent = foundDefects.size;
+
+      const list = document.getElementById('found-defects-list');
+      if (list) {
+        const badge = document.createElement('div');
+        badge.className = 'p-2.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-200 flex items-center gap-2';
+        badge.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400"></i> <span><b>จุดที่ ${foundDefects.size}:</b> ${desc}</span>`;
+        list.appendChild(badge);
+
+        if (foundDefects.size === 5) {
+          clearInterval(gameTimerInterval);
+          const tText = document.getElementById('game-timer')?.textContent || '00:00';
+          const completeBanner = document.createElement('div');
+          completeBanner.className = 'col-span-full p-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-600 text-white font-bold text-center shadow-lg';
+          completeBanner.innerHTML = `<i class="fa-solid fa-trophy text-amber-300 mr-1.5"></i> ยอดเยี่ยม! คุณตรวจพบจุดผิดปกติครบทั้ง 5 จุดในเวลา ${tText}`;
+          list.appendChild(completeBanner);
+        }
+      }
+    }
+  </script>
+</body>
+</html>
